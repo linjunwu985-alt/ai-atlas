@@ -2267,5 +2267,61 @@
     "imgType": "screenshot",
     "credit": "真实首页截图 · 2026.12 采集",
     "source": "a-191"
+  },
+  "astrbot": {
+    "img": "assets/shots/astrbot.webp",
+    "imgSmall": "assets/shots/astrbot.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://astrbot.app/"
+  },
+  "langbot": {
+    "img": "assets/shots/langbot.webp",
+    "imgSmall": "assets/shots/langbot.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://langbot.app/"
+  },
+  "koishi": {
+    "img": "assets/shots/koishi.webp",
+    "imgSmall": "assets/shots/koishi.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://koishi.chat/"
+  },
+  "nonebot2": {
+    "img": "assets/shots/nonebot2.webp",
+    "imgSmall": "assets/shots/nonebot2.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://nonebot.dev/"
+  },
+  "astrbot-launcher": {
+    "img": "assets/shots/astrbot-launcher.webp",
+    "imgSmall": "assets/shots/astrbot-launcher.400.webp",
+    "imgType": "repo",
+    "credit": "GitHub 官方仓库预览卡片 · 2026.12",
+    "source": "https://github.com/AstrBotDevs/astrbot-launcher"
+  },
+  "edict": {
+    "img": "assets/shots/edict.webp",
+    "imgSmall": "assets/shots/edict.400.webp",
+    "imgType": "repo",
+    "credit": "GitHub 官方仓库预览卡片 · 2026.12",
+    "source": "https://github.com/cft0808/edict"
+  },
+  "new-api": {
+    "img": "assets/shots/new-api.webp",
+    "imgSmall": "assets/shots/new-api.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://www.newapi.ai/"
+  },
+  "gpt-load": {
+    "img": "assets/shots/gpt-load.webp",
+    "imgSmall": "assets/shots/gpt-load.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://gpt-load.com/"
   }
 }

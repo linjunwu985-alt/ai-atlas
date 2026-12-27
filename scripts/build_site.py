@@ -29,6 +29,7 @@ LEADS = OrderedDict([
     ("cli", "claude-code"),
     ("rank", "arena"),
     ("more", "gemini-notebook"),
+    ("control", "astrbot"),
 ])
 
 ROOM_COVERS = {
@@ -39,9 +40,14 @@ ROOM_COVERS = {
     "cli": "claude-code",
     "rank": "arena",
     "more": "gemini-notebook",
+    "control": "astrbot",
 }
 
 SKILL_COVER = ["anthropic-skills", "skills-sh", "superpowers"]
+CONTROL_COVER = ["astrbot", "langbot", "new-api"]
+
+CN_NUM = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十", 11: "十一", 12: "十二"}
+EN_NUM = {8: "EIGHT", 9: "NINE", 10: "TEN", 11: "ELEVEN", 12: "TWELVE"}
 FEATURE_ART = ["skills-sh", "claude-plugins-official", "ui-ux-pro-max", "superpowers"]
 SEARCH_DEFAULTS = ["skills-sh", "claude-code", "claude", "n8n", "anthropic-skills", "gemini-notebook", "superpowers", "glama-mcp"]
 
@@ -130,6 +136,8 @@ def brand_html(prefix: str) -> str:
 
 
 def site_nav(prefix: str, cats, active: str = "") -> str:
+    total = sum(c["count"] for c in cats)
+    n_rooms = len(cats)
     room_items = "".join(
         f'<a class="nav-drop__item" href="{prefix}rooms/{c["id"]}.html" role="menuitem" style="--ac:{c["accent"]}">'
         f'<span class="nav-drop__num">{c["num"]}</span>'
@@ -145,8 +153,8 @@ def site_nav(prefix: str, cats, active: str = "") -> str:
     <nav class="nav-links" aria-label="主导航">
       <div class="nav-drop" data-nav-drop>
         <button class="nav-link nav-link--btn{drop_active}" type="button" aria-expanded="false" aria-haspopup="true">展馆 {ICONS["chevron"]}</button>
-        <div class="nav-drop__panel" role="menu" aria-label="八个展馆">
-          <a class="nav-drop__all" href="{prefix}index.html#rooms" role="menuitem"><span>全部展馆 · 一页一个重点</span><span>302 件藏品 →</span></a>
+        <div class="nav-drop__panel" role="menu" aria-label="{CN_NUM.get(n_rooms, n_rooms)}个展馆">
+          <a class="nav-drop__all" href="{prefix}index.html#rooms" role="menuitem"><span>全部展馆 · 一页一个重点</span><span>{total} 件藏品 →</span></a>
           <div class="nav-drop__grid">{room_items}</div>
         </div>
       </div>
@@ -163,7 +171,7 @@ def site_nav(prefix: str, cats, active: str = "") -> str:
 </header>
 <div class="mobile-menu" id="mobileMenu" hidden>
   <div class="mobile-menu__group">
-    <p class="mobile-menu__label">八个展馆 · EIGHT ROOMS</p>
+    <p class="mobile-menu__label">{CN_NUM.get(n_rooms, n_rooms)}个展馆 · {EN_NUM.get(n_rooms, n_rooms)} ROOMS</p>
     <div class="mobile-menu__rooms">
       {"".join(f'<a class="mobile-menu__room" href="{prefix}rooms/{c["id"]}.html" style="--ac:{c["accent"]}"><span>{c["num"]}</span>{esc(c["name"])}<i></i></a>' for c in cats)}
     </div>
@@ -184,7 +192,7 @@ def search_overlay(prefix: str) -> str:
   <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索展品">
     <div class="search-top">
       {ICONS["search"]}
-      <input id="searchInput" type="search" placeholder="搜索 302 件藏品：名称、场景、类型…" autocomplete="off" spellcheck="false" aria-label="搜索展品">
+      <input id="searchInput" type="search" placeholder="搜索藏品：名称、场景、类型…" autocomplete="off" spellcheck="false" aria-label="搜索展品">
       <button class="search-close" type="button" data-search-close>ESC</button>
     </div>
     <div class="search-results" id="searchResults"></div>
@@ -198,26 +206,24 @@ def search_overlay(prefix: str) -> str:
 
 
 def site_footer(prefix: str, cats) -> str:
-    col_a = "".join(f'<a href="{prefix}rooms/{c["id"]}.html"><span>{c["num"]}</span>{esc(c["name"])}</a>' for c in cats[:4])
-    col_b = "".join(f'<a href="{prefix}rooms/{c["id"]}.html"><span>{c["num"]}</span>{esc(c["name"])}</a>' for c in cats[4:])
+    total = sum(c["count"] for c in cats)
+    n_rooms = len(cats)
+    room_cols = ""
+    for i in range(0, len(cats), 3):
+        chunk = cats[i:i + 3]
+        links = "".join(f'<a href="{prefix}rooms/{c["id"]}.html"><span>{c["num"]}</span>{esc(c["name"])}</a>' for c in chunk)
+        room_cols += f'<div><p class="footer__title">展馆 · {chunk[0]["num"]} — {chunk[-1]["num"]}</p><div class="footer__links">{links}</div></div>'
     year = 2026
     return f"""<footer class="site-footer">
   <div class="container">
     <div class="footer__top">
       <div class="footer__brand">
         {brand_html(prefix)}
-        <p>一座聚合精品的 AI 视觉博物馆。302 件藏品，八座展馆，一页只讲一个重点。</p>
+        <p>一座聚合精品的 AI 视觉博物馆。{total} 件藏品，{CN_NUM.get(n_rooms, n_rooms)}座展馆，一页只讲一个重点。</p>
         <span class="footer__badge"><span class="dot"></span> VOL. 01 · CURATED IN 2026.12</span>
       </div>
       <div class="footer__cols">
-        <div>
-          <p class="footer__title">展馆 · 01 — 04</p>
-          <div class="footer__links">{col_a}</div>
-        </div>
-        <div>
-          <p class="footer__title">展馆 · 05 — 08</p>
-          <div class="footer__links">{col_b}</div>
-        </div>
+        {room_cols}
         <div>
           <p class="footer__title">关于本站</p>
           <div class="footer__links">
@@ -346,26 +352,33 @@ def assert_assets(items):
 def build_home(cats, items, by_slug):
     p = ""
     total = len(items)
+    n_rooms = len(cats)
     n_skills = sum(1 for i in items if i["skill"])
     n_subs = len({i["sub"] for i in items})
     n_real = sum(1 for i in items if i["origType"] != "poster")
+    cn_rooms = CN_NUM.get(n_rooms, n_rooms)
+    en_rooms = EN_NUM.get(n_rooms, n_rooms)
 
     room_cards = []
     for idx, c in enumerate(cats):
         if c["id"] == "skills":
-            media = '<div class="room-card__mosaic">' + "".join(
+            media_block = '<div class="room-card__mosaic">' + "".join(
                 f'<img src="assets/skills/{s}.800.webp" alt="" width="800" height="500" loading="lazy">' for s in SKILL_COVER
             ) + "</div>"
-            media_block = media
+        elif c["id"] == "control":
+            media_block = '<div class="room-card__mosaic">' + "".join(
+                f'<img src="{esc(by_slug[s]["imageSmall"])}" alt="" width="800" height="500" loading="lazy" decoding="async">' for s in CONTROL_COVER
+            ) + "</div>"
         else:
             cover = by_slug[ROOM_COVERS[c["id"]]]
             media_block = f'<img src="{esc(cover["image"])}" alt="" width="800" height="500" loading="lazy" decoding="async">'
-        cls = "room-card reveal room-card--skills" if c["id"] == "skills" else "room-card reveal"
+        is_mosaic = c["id"] in ("skills", "control")
+        cls = "room-card reveal room-card--mosaic" if is_mosaic else "room-card reveal"
         room_cards.append(f"""<a class="{cls}" href="rooms/{c['id']}.html" style="--ac:{c['accent']}; --d:{idx * 55}ms" aria-label="进入{c['name']}展馆">
   <div class="room-card__media">{media_block}</div>
   <div class="room-card__top"><span class="room-card__tag"><i></i>{esc(c['en'])}</span><span class="room-card__count">{c['count']} 件</span></div>
   <div class="room-card__body">
-    <div><span class="room-card__num">ROOM {c['num']} / 08</span><h3>{esc(c['name'])}</h3><p class="room-card__tagline">{esc(c['tagline'])}</p></div>
+    <div><span class="room-card__num">ROOM {c['num']} / {n_rooms:02d}</span><h3>{esc(c['name'])}</h3><p class="room-card__tagline">{esc(c['tagline'])}</p></div>
     <span class="room-card__arrow" aria-hidden="true">{ICONS["arrow"]}</span>
   </div>
 </a>""")
@@ -376,8 +389,8 @@ def build_home(cats, items, by_slug):
     kw_spans = "".join(f'<span class="{"is-current" if i == 0 else ""}">{w}</span>' for i, w in enumerate(kws))
 
     html = page_head(
-        "AI ATLAS · 视觉志 — 看见 AI 的形状，302 件 AI 精品视觉图鉴",
-        "一座可以慢慢逛的 AI 视觉博物馆：聚合 302 件 AI 精品，分为 8 座展馆；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配原创插画。",
+        f"AI ATLAS · 视觉志 — 看见 AI 的形状，{total} 件 AI 精品视觉图鉴",
+        f"一座可以慢慢逛的 AI 视觉博物馆：聚合 {total} 件 AI 精品，分为 {n_rooms} 座展馆；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配原创插画。",
         p, "", body_class="page-home",
     )
     html += site_nav(p, cats, "home")
@@ -386,16 +399,16 @@ def build_home(cats, items, by_slug):
   <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
   <div class="hero__scrim" aria-hidden="true"></div>
   <div class="hero__content">
-    <div class="hero__eyebrow"><span class="dot"></span><span>AI ATLAS · 2026 视觉志</span><i></i><span class="hide-sm">302 件藏品 · 8 座展馆</span></div>
+    <div class="hero__eyebrow"><span class="dot"></span><span>AI ATLAS · 2026 视觉志</span><i></i><span class="hide-sm">{total} 件藏品 · {n_rooms} 座展馆</span></div>
     <h1 id="hero-title" aria-label="看见 AI 的形状 — AI ATLAS 视觉图鉴"><span>看见 AI 的</span><span class="hero__kw" aria-hidden="true" data-hero-keyword>{kw_spans}</span></h1>
-    <p class="hero__lede">一座可以慢慢逛的 AI 视觉博物馆。我们聚合全球 302 件精品，为每座展馆、每个 AI Skill 配好图——一页只讲一个重点。</p>
+    <p class="hero__lede">一座可以慢慢逛的 AI 视觉博物馆。我们聚合全球 {total} 件精品，为每座展馆、每个 AI Skill 配好图——一页只讲一个重点。</p>
     <div class="hero__actions">
       <a class="btn btn--primary btn--lg" href="#rooms"><span>开始逛展</span><span class="btn__arrow" aria-hidden="true">↓</span></a>
       <a class="btn btn--ghost btn--lg" href="rooms/skills.html"><span>翻开技能图鉴</span><span class="btn__arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
   <a class="hero__scroll" href="#rooms" aria-label="向下滚动进入展馆"><span class="hero__scroll-line" aria-hidden="true"></span><span>SCROLL</span></a>
-  <div class="hero__foot" aria-hidden="true"><span><i class="dot"></i> VOL. 01 — CURATED VISUAL ATLAS</span><span>302 WORKS · 8 ROOMS · 31 ORIGINAL PLATES</span></div>
+  <div class="hero__foot" aria-hidden="true"><span><i class="dot"></i> VOL. 01 — CURATED VISUAL ATLAS</span><span>{total} WORKS · {n_rooms} ROOMS · 31 ORIGINAL PLATES</span></div>
   <div class="hero__veil" aria-hidden="true"></div>
 </section>
 
@@ -403,15 +416,15 @@ def build_home(cats, items, by_slug):
   <div class="container">
     <div class="stats-strip reveal" role="list" aria-label="图鉴数据">
       <div class="stats-strip__item" role="listitem"><span class="stats-strip__num">{total}</span><span class="stats-strip__label">件精选藏品</span></div>
-      <div class="stats-strip__item" role="listitem"><span class="stats-strip__num">08</span><span class="stats-strip__label">座主题展馆</span></div>
+      <div class="stats-strip__item" role="listitem"><span class="stats-strip__num">{n_rooms:02d}</span><span class="stats-strip__label">座主题展馆</span></div>
       <div class="stats-strip__item" role="listitem"><span class="stats-strip__num">{n_skills}</span><span class="stats-strip__label">幅原创技能插画</span></div>
       <div class="stats-strip__item" role="listitem"><span class="stats-strip__num">{n_real}</span><span class="stats-strip__label">张实拍与官方预览</span></div>
     </div>
     <header class="section-head reveal">
-      <p class="eyebrow"><b>01</b> 八个展馆 · EIGHT ROOMS</p>
+      <p class="eyebrow"><b>01</b> {cn_rooms}个展馆 · {en_rooms} ROOMS</p>
       <div class="section-head__row">
         <h2 id="rooms-title">一馆一页，<br>每次只看一个重点。</h2>
-        <p>302 件藏品按主题归入八座展馆。每馆先留一件「馆长首选」，其余按图浏览；点开任意一件，就是一页一件的独立展签。</p>
+        <p>{total} 件藏品按主题归入{cn_rooms}座展馆。每馆先留一件「馆长首选」，其余按图浏览；点开任意一件，就是一页一件的独立展签。</p>
       </div>
     </header>
     <div class="room-grid">
@@ -480,6 +493,8 @@ def build_room(cat, cats, items, by_slug, prev_cat, next_cat):
     ]
     if is_skills:
         stats.append(f'<span class="room-head__stat"><b>{len(room_items)}</b> 幅原创插画</span>')
+    elif cid == "control":
+        stats.append('<span class="room-head__stat"><b>GitHub</b> 开源项目</span>')
     else:
         stats.append('<span class="room-head__stat"><b>1</b> 页 1 件展签</span>')
 
@@ -487,6 +502,7 @@ def build_room(cat, cats, items, by_slug, prev_cat, next_cat):
     collection_sub = f"另有 <b data-collection-visible>{len(rest)}</b> 件，按图慢慢看"
 
     lead_href = f"{p}exhibits/{lead['slug']}.html"
+    lead_link_label = "打开 GitHub" if lead["url"].startswith("https://github.com/") else "直达官网"
     lead_label = "馆长首选 · CURATOR'S PICK"
     ticks = "".join(f"<li>{esc(h)}</li>" for h in lead["highlights"][:3])
 
@@ -517,7 +533,7 @@ def build_room(cat, cats, items, by_slug, prev_cat, next_cat):
       </div>
       <div class="room-head__side">
         <span class="room-head__en">AI ATLAS · VOL. 01</span>
-        <span class="pill"><b>{cat['num']}</b> / 08 号展馆</span>
+        <span class="pill"><b>{cat['num']}</b> / {len(cats):02d} 号展馆</span>
       </div>
     </div>
     <p class="room-head__desc">{esc(cat['desc'])}{esc(extra_desc)}</p>
@@ -540,7 +556,7 @@ def build_room(cat, cats, items, by_slug, prev_cat, next_cat):
         <ul class="ticks">{ticks}</ul>
         <div class="lead__actions">
           <a class="btn btn--primary" href="{lead_href}"><span>看展签</span><span class="btn__arrow" aria-hidden="true">→</span></a>
-          <a class="btn btn--ghost" href="{esc(lead['url'])}" target="_blank" rel="noopener noreferrer"><span>直达官网</span>{ICONS["up_right"]}</a>
+          <a class="btn btn--ghost" href="{esc(lead['url'])}" target="_blank" rel="noopener noreferrer"><span>{lead_link_label}</span>{ICONS["up_right"]}</a>
         </div>
       </div>
     </div>
@@ -613,7 +629,7 @@ def build_exhibit(item, cats, room_items, by_slug):
         img_src = item["image"]
         img_label = f"{item['name']} 预览图"
         credit_note = " 图像版权归原站所有，仅用于索引、介绍与评论。" if orig_tab != "旧版封面" else " 该站访问受限，使用 AI ATLAS 绘制的星图封面示意，不冒充实拍。"
-        img_spec = orig_tab
+        img_spec = "旧版封面" if orig_tab == "旧版封面" else IMG_TYPE_LABEL.get(item["origType"], "官网预览")
 
     specs = [
         ("定价", item.get("pricing") or "未标注"),
@@ -629,9 +645,11 @@ def build_exhibit(item, cats, room_items, by_slug):
     highlights = "".join(f'<li><span class="num">{j + 1:02d}</span><span>{esc(h)}</span></li>' for j, h in enumerate(item["highlights"][:3]))
     fits = "".join(f"<span>{esc(x)}</span>" for x in item["bestFor"][:4])
 
-    actions = f'<a class="btn btn--primary" href="{esc(item["url"])}" target="_blank" rel="noopener noreferrer"><span>访问官网</span>{ICONS["up_right"]}</a>'
-    if item.get("repo"):
-        actions += f'<a class="btn btn--ghost" href="https://github.com/{esc(item["repo"])}" target="_blank" rel="noopener noreferrer"><span>GitHub</span>{ICONS["up_right"]}</a>'
+    repo_url = f"https://github.com/{item['repo']}" if item.get("repo") else ""
+    primary_label = "打开 GitHub" if item["url"].startswith("https://github.com/") else "访问官网"
+    actions = f'<a class="btn btn--primary" href="{esc(item["url"])}" target="_blank" rel="noopener noreferrer"><span>{primary_label}</span>{ICONS["up_right"]}</a>'
+    if repo_url and item["url"].rstrip("/") != repo_url.rstrip("/"):
+        actions += f'<a class="btn btn--ghost" href="{esc(repo_url)}" target="_blank" rel="noopener noreferrer"><span>GitHub</span>{ICONS["up_right"]}</a>'
     actions += fav_button(item["slug"], item["name"], "fav-btn--inline icon-btn")
     actions += f'<button class="icon-btn" type="button" data-copy-link>{ICONS["copy"]}<span>复制链接</span></button>'
 
@@ -739,10 +757,14 @@ def build_collection(cats):
 
 def build_about(cats, items):
     p = ""
+    total = len(items)
+    n_rooms = len(cats)
+    cn_rooms = CN_NUM.get(n_rooms, n_rooms)
+    n_subs = len({i["sub"] for i in items})
     n_skills = sum(1 for i in items if i["cat"] == "skills")
     type_counts = Counter(i["origType"] for i in items)
     n_old_covers = type_counts.get("poster", 0)
-    n_real = len(items) - n_old_covers
+    n_real = total - n_old_covers
 
     room_cards = "".join(
         f'<a class="about-room" href="rooms/{c["id"]}.html" style="--ac:{c["accent"]}"><i></i><span>{c["num"]}</span><strong>{esc(c["name"])}</strong><em>{c["count"]} 件</em></a>'
@@ -750,7 +772,7 @@ def build_about(cats, items):
     )
     html = page_head(
         "关于这本图鉴 — AI ATLAS 视觉志",
-        "AI ATLAS 视觉志的编辑方法、图像来源、选品标准与设计致谢：302 件藏品、8 座展馆、31 幅为 AI Skill 单独绘制的原创插画。",
+        f"AI ATLAS 视觉志的编辑方法、图像来源、选品标准与设计致谢：{total} 件藏品、{n_rooms} 座展馆、31 幅为 AI Skill 单独绘制的原创插画。",
         p, "about.html", body_class="page-about about-page",
     )
     html += site_nav(p, cats, "about")
@@ -758,14 +780,14 @@ def build_about(cats, items):
 <section class="about-hero">
   <div class="container">
     <nav class="crumbs" aria-label="面包屑"><a href="index.html">首页</a><i>/</i><span aria-current="page">关于这本图鉴</span></nav>
-    <h1>把 302 件 AI 精品，做成一座可以<em>慢慢逛</em>的视觉博物馆。</h1>
+    <h1>把 {total} 件 AI 精品，做成一座可以<em>慢慢逛</em>的视觉博物馆。</h1>
     <div class="about-hero__row">
-      <p class="about-hero__lede">AI ATLAS 不是又一张密密麻麻的导航表。我们把值得打开的 AI 网站、模型、Skill、工作流、MCP、CLI、榜单与隐藏宝藏，按「一页一个重点」重新编排：先看图，再读判断，最后决定要不要亲自打开。</p>
+      <p class="about-hero__lede">AI ATLAS 不是又一张密密麻麻的导航表。我们把值得打开的 AI 网站、模型、Skill、工作流、MCP、CLI、榜单、隐藏宝藏与多机器人总控，按「一页一个重点」重新编排：先看图，再读判断，最后决定要不要亲自打开。</p>
       <div class="about-hero__chips">
-        <span class="pill"><b>302</b> 件藏品</span>
-        <span class="pill"><b>8</b> 座展馆</span>
-        <span class="pill"><b>47</b> 个子类</span>
-        <span class="pill"><b>31</b> 幅原创插画</span>
+        <span class="pill"><b>{total}</b> 件藏品</span>
+        <span class="pill"><b>{n_rooms}</b> 座展馆</span>
+        <span class="pill"><b>{n_subs}</b> 个子类</span>
+        <span class="pill"><b>{n_skills}</b> 幅原创插画</span>
       </div>
     </div>
   </div>
@@ -775,9 +797,9 @@ def build_about(cats, items):
   <section class="about-section">
     <div class="about-section__aside"><h2>01 / Principle<span>一页，只讲一个重点</span></h2></div>
     <div class="about-section__body">
-      <p>信息越多，注意力越少。旧版图鉴把 302 张卡片放进同一片星图里，找得到，却很难停下来看。新版把浏览拆成三个清晰的动作：<strong>在首页选一座展馆</strong>，<strong>在展馆里看一件「馆长首选」与一组图</strong>，<strong>点开一件展品，进入它自己的展签页</strong>。</p>
+      <p>信息越多，注意力越少。旧版图鉴把 {total} 张卡片放进同一片星图里，找得到，却很难停下来看。新版把浏览拆成三个清晰的动作：<strong>在首页选一座展馆</strong>，<strong>在展馆里看一件「馆长首选」与一组图</strong>，<strong>点开一件展品，进入它自己的展签页</strong>。</p>
       <p>每张展签只做三件事：用一张足够大的图让你看见它；用一句人话讲清楚它是什么；用「为什么收录、三个看点、适合谁、上手建议」帮你判断它和你有没有关系。没有弹窗，没有信息流，也没有打断阅读的广告。</p>
-      <div class="about-quote">「不把 302 张卡片堆在一屏里，而是给每件展品一页独立的展签。」</div>
+      <div class="about-quote">「不把 {total} 张卡片堆在一屏里，而是给每件展品一页独立的展签。」</div>
       <div class="about-cards">
         <div class="about-card"><b>01</b><h3>一个主视觉</h3><p>图片占据页面最大面积。实拍截图、官方预览或原创插画，先让你一眼看懂它大概长什么样。</p></div>
         <div class="about-card"><b>02</b><h3>一段编辑判断</h3><p>不写参数说明书，只回答为什么值得看、最值得看的三个地方在哪里，以及它最适合谁。</p></div>
@@ -787,9 +809,9 @@ def build_about(cats, items):
   </section>
 
   <section class="about-section">
-    <div class="about-section__aside"><h2>02 / Rooms<span>八座展馆</span></h2></div>
+    <div class="about-section__aside"><h2>02 / Rooms<span>{cn_rooms}座展馆</span></h2></div>
     <div class="about-section__body">
-      <p>展馆负责回答「我现在想找什么」。从发现入口、模型与实验室、AI Skill、自动化工作流、MCP 生态、CLI 与编程智能体、排行榜与基准，到 80 件隐藏宝藏，每座展馆都有自己的封面、馆长首选与子类筛选。</p>
+      <p>展馆负责回答「我现在想找什么」。从发现入口、模型与实验室、AI Skill、自动化工作流、MCP 生态、CLI 与编程智能体、排行榜与基准、隐藏宝藏，到新增的多机器人总控，每座展馆都有自己的封面、馆长首选与子类筛选。</p>
       <div class="about-rooms">{room_cards}</div>
     </div>
   </section>
@@ -797,10 +819,10 @@ def build_about(cats, items):
   <section class="about-section">
     <div class="about-section__aside"><h2>03 / Images<span>图像从哪里来</span></h2></div>
     <div class="about-section__body">
-      <p>图像是这本图鉴的主角，所以来源必须说清楚。全部 302 件藏品中，有 {n_skills} 件 AI Skill 使用本站<strong>单独绘制的原创插画</strong>作为主图；每幅插画围绕该技能的实际用途单独构图，而不是套用模板。在技能展签页，你可以一键切换查看它的官网预览，看到「画」与「原站」的对应关系。</p>
+      <p>图像是这本图鉴的主角，所以来源必须说清楚。全部 {total} 件藏品中，有 {n_skills} 件 AI Skill 使用本站<strong>单独绘制的原创插画</strong>作为主图；每幅插画围绕该技能的实际用途单独构图，而不是套用模板。在技能展签页，你可以一键切换查看它的官网预览，看到「画」与「原站」的对应关系。</p>
       <p>非技能藏品使用原站公开页面截图、GitHub 仓库卡片或官方社交预览图；其中少数被登录墙或风控拦截的站点，保留了明确标注的旧版原创星图封面，不冒充实拍。每件展品的展签底部都标有图像类型与来源说明。</p>
       <div class="source-list">
-        <div class="source-row"><b>{len(items)}</b><span>件精选藏品</span><small>8 座展馆 · 47 个子类</small></div>
+        <div class="source-row"><b>{total}</b><span>件精选藏品</span><small>{n_rooms} 座展馆 · {n_subs} 个子类</small></div>
         <div class="source-row"><b>{n_skills}</b><span>幅 AI Skill 原创插画</span><small>矢量绘制 · 逐张构图</small></div>
         <div class="source-row"><b>{n_real}</b><span>张实拍截图、仓库卡片与官方预览</span><small>原站公开页面 / 官方社交图</small></div>
         <div class="source-row"><b>{n_old_covers}</b><span>张旧版原创星图封面</span><small>用于被拦截站点，已明确标注</small></div>
@@ -838,7 +860,8 @@ def build_about(cats, items):
 
 def build_404(cats):
     p = "/ai-atlas/"
-    html = page_head("页面走失了 — AI ATLAS 视觉志", "这个展厅暂时不存在。回到 AI ATLAS 首页，继续逛 302 件 AI 精品。", p, "404.html", body_class="page-404", extra_head='<base href="/ai-atlas/">')
+    total = sum(c["count"] for c in cats)
+    html = page_head("页面走失了 — AI ATLAS 视觉志", f"这个展厅暂时不存在。回到 AI ATLAS 首页，继续逛 {total} 件 AI 精品。", p, "404.html", body_class="page-404", extra_head='<base href="/ai-atlas/">')
     html += site_nav(p, cats, "")
     html += f"""<main id="main" class="collection-page container">
   <div class="collection-empty" style="margin-top:12vh">
@@ -898,27 +921,37 @@ def build_sitemap(cats, items):
 
 
 def update_asset_manifest(items):
-    """Record the original skill plates in data/assets.json alongside legacy provenance."""
+    """Record provenance for every exhibit (and original skill plates) in data/assets.json."""
     path = ROOT / "data" / "assets.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
     for it in items:
-        if not it["skill"]:
-            continue
         entry = manifest.setdefault(it["slug"], {})
-        entry["art"] = f"assets/skills/{it['slug']}.webp"
-        entry["artSmall"] = f"assets/skills/{it['slug']}.800.webp"
-        entry["artSrc"] = f"assets/skills/src/{it['slug']}.svg"
-        entry["artType"] = "original-illustration"
-        entry["artCredit"] = "原创插画 · 为 AI ATLAS 单独绘制 · 2026"
+        entry.setdefault("img", it["origImg"])
+        entry.setdefault("imgSmall", it["origSmall"])
+        entry.setdefault("imgType", it["origType"])
+        entry.setdefault("credit", it["origCredit"])
+        entry.setdefault("source", it["url"])
+        if it["skill"]:
+            entry["art"] = f"assets/skills/{it['slug']}.webp"
+            entry["artSmall"] = f"assets/skills/{it['slug']}.800.webp"
+            entry["artSrc"] = f"assets/skills/src/{it['slug']}.svg"
+            entry["artType"] = "original-illustration"
+            entry["artCredit"] = "原创插画 · 为 AI ATLAS 单独绘制 · 2026"
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def build_llms(cats, items):
     skills = [i for i in items if i["cat"] == "skills"]
+    controls = [i for i in items if i["cat"] == "control"]
+    total = len(items)
+    n_rooms = len(cats)
+    cn_rooms = CN_NUM.get(n_rooms, n_rooms)
+    en_rooms = EN_NUM.get(n_rooms, n_rooms)
+    n_subs = len({i["sub"] for i in items})
     lines = [
         "# AI ATLAS · 视觉志",
         "",
-        "> 一座聚合精品的 AI 视觉博物馆：302 件藏品、8 座展馆、47 个子类；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配单独绘制的原创插画。",
+        f"> 一座聚合精品的 AI 视觉博物馆：{total} 件藏品、{n_rooms} 座展馆、{n_subs} 个子类；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配单独绘制的原创插画。",
         "",
         f"- 站点：{SITE}",
         f"- 源码：{REPO}",
@@ -926,12 +959,13 @@ def build_llms(cats, items):
         "",
         "## 页面结构",
         "",
-        f"- 首页：{SITE} — 星野首屏 + 八座展馆入口 + 特别展「31 个技能，31 幅亲手画的插画」",
+        f"- 首页：{SITE} — 星野首屏 + {cn_rooms}座展馆入口 + 特别展「31 个技能，31 幅亲手画的插画」",
         f"- 技能图鉴：{SITE}rooms/skills.html — 31 件 AI Skill，每件配原创插画，可切换官网预览",
+        f"- 多机器人总控：{SITE}rooms/control.html — 统一管理多平台机器人、多实例与多模型渠道的 GitHub 开源项目",
         f"- 我的藏品：{SITE}collection.html — 本地收藏夹（localStorage）",
         f"- 关于：{SITE}about.html — 编辑方法、图像来源与版权说明",
         "",
-        "## 八座展馆",
+        f"## {cn_rooms}座展馆",
         "",
     ]
     for c in cats:
@@ -939,6 +973,11 @@ def build_llms(cats, items):
     lines += ["", "## 31 件 AI Skill 与原创插画", ""]
     for it in skills:
         lines.append(f"- [{it['name']}]({SITE}exhibits/{it['slug']}.html) — {it['sub']} · {it['desc']}（原创插画：{SITE}assets/skills/{it['slug']}.webp）")
+    if controls:
+        lines += ["", "## 09 多机器人总控 · GitHub 开源项目", ""]
+        for it in controls:
+            repo_note = f" · GitHub: https://github.com/{it['repo']}" if it.get("repo") else ""
+            lines.append(f"- [{it['name']}]({SITE}exhibits/{it['slug']}.html) — {it['sub']} · {it['desc']}{repo_note}")
     lines += ["", "## 说明", "", "- 所有页面为静态 HTML，可直接抓取；数据源为 data/items.json 与 data/atlas-data.js。", "- 截图与预览图版权归原站所有，仅用于索引、介绍与评论；AI Skill 插画为本站原创绘制。", ""]
     write("llms.txt", "\n".join(lines))
 

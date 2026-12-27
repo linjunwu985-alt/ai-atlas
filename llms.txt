@@ -1,6 +1,6 @@
 # AI ATLAS · 视觉志
 
-> 一座聚合精品的 AI 视觉博物馆：302 件藏品、8 座展馆、47 个子类；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配单独绘制的原创插画。
+> 一座聚合精品的 AI 视觉博物馆：310 件藏品、9 座展馆、50 个子类；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配单独绘制的原创插画。
 
 - 站点：https://linjunwu985-alt.github.io/ai-atlas/
 - 源码：https://github.com/linjunwu985-alt/ai-atlas
@@ -8,12 +8,13 @@
 
 ## 页面结构
 
-- 首页：https://linjunwu985-alt.github.io/ai-atlas/ — 星野首屏 + 八座展馆入口 + 特别展「31 个技能，31 幅亲手画的插画」
+- 首页：https://linjunwu985-alt.github.io/ai-atlas/ — 星野首屏 + 九座展馆入口 + 特别展「31 个技能，31 幅亲手画的插画」
 - 技能图鉴：https://linjunwu985-alt.github.io/ai-atlas/rooms/skills.html — 31 件 AI Skill，每件配原创插画，可切换官网预览
+- 多机器人总控：https://linjunwu985-alt.github.io/ai-atlas/rooms/control.html — 统一管理多平台机器人、多实例与多模型渠道的 GitHub 开源项目
 - 我的藏品：https://linjunwu985-alt.github.io/ai-atlas/collection.html — 本地收藏夹（localStorage）
 - 关于：https://linjunwu985-alt.github.io/ai-atlas/about.html — 编辑方法、图像来源与版权说明
 
-## 八座展馆
+## 九座展馆
 
 - [01 导航与发现](https://linjunwu985-alt.github.io/ai-atlas/rooms/nav.html) — 24 件 · 先找到入口，再谈效率
 - [02 模型与实验室](https://linjunwu985-alt.github.io/ai-atlas/rooms/models.html) — 40 件 · 看清谁在造大脑，谁在卖水电
@@ -23,6 +24,7 @@
 - [06 CLI 与编程智能体](https://linjunwu985-alt.github.io/ai-atlas/rooms/cli.html) — 40 件 · 从终端到云端，把任务派给 Agent
 - [07 排行榜与基准](https://linjunwu985-alt.github.io/ai-atlas/rooms/rank.html) — 24 件 · 别被单张榜单带节奏
 - [08 隐藏宝藏](https://linjunwu985-alt.github.io/ai-atlas/rooms/more.html) — 80 件 · 那些你还没想到，但会天天用到的
+- [09 多机器人总控](https://linjunwu985-alt.github.io/ai-atlas/rooms/control.html) — 8 件 · 一个面板，管好所有机器人与模型
 
 ## 31 件 AI Skill 与原创插画
 
@@ -57,6 +59,17 @@
 - [prompts.chat](https://linjunwu985-alt.github.io/ai-atlas/exhibits/prompts-chat.html) — 提示词与规范 · 原 Awesome ChatGPT Prompts，最大的提示词分享社区之一。（原创插画：https://linjunwu985-alt.github.io/ai-atlas/assets/skills/prompts-chat.webp）
 - [Prompt Engineering Guide](https://linjunwu985-alt.github.io/ai-atlas/exhibits/promptingguide.html) — 提示词与规范 · 系统学习提示词工程的免费指南：技术、论文与实战示例。（原创插画：https://linjunwu985-alt.github.io/ai-atlas/assets/skills/promptingguide.webp）
 - [Learn Prompting](https://linjunwu985-alt.github.io/ai-atlas/exhibits/learnprompting.html) — 提示词与规范 · 从零开始学提示词的互动课程，偏实战与渐进练习。（原创插画：https://linjunwu985-alt.github.io/ai-atlas/assets/skills/learnprompting.webp）
+
+## 09 多机器人总控 · GitHub 开源项目
+
+- [AstrBot](https://linjunwu985-alt.github.io/ai-atlas/exhibits/astrbot.html) — 多平台机器人 · 开源 AI Agent 与聊天机器人平台：一套后台把多个消息平台、多个模型和插件统一管起来。 · GitHub: https://github.com/AstrBotDevs/AstrBot
+- [LangBot](https://linjunwu985-alt.github.io/ai-atlas/exhibits/langbot.html) — 多平台机器人 · 生产级 AI Agent 机器人与对话平台：把模型、工作流、知识库和多平台机器人收进一个仪表盘。 · GitHub: https://github.com/langbot-app/LangBot
+- [Koishi](https://linjunwu985-alt.github.io/ai-atlas/exhibits/koishi.html) — 多平台机器人 · 跨平台、可扩展的 TypeScript 聊天机器人框架：一个控制台管理多账户、多平台机器人与 3000+ 插件。 · GitHub: https://github.com/koishijs/koishi
+- [NoneBot2](https://linjunwu985-alt.github.io/ai-atlas/exhibits/nonebot2.html) — 多平台机器人 · 现代 Python 异步聊天机器人框架：用一套插件体系同时驱动 QQ、Telegram、飞书、Discord 等多个平台。 · GitHub: https://github.com/nonebot/nonebot2
+- [AstrBot Launcher](https://linjunwu985-alt.github.io/ai-atlas/exhibits/astrbot-launcher.html) — 总控与编排 · AstrBot 官方图形化启动器：像管理虚拟机一样创建、启动、停止、升级与备份多个隔离实例。 · GitHub: https://github.com/AstrBotDevs/astrbot-launcher
+- [Edict · 三省六部](https://linjunwu985-alt.github.io/ai-atlas/exhibits/edict.html) — 总控与编排 · 用「三省六部制」编排 12 个 AI Agent 的开源多智能体总控台：分拣、规划、审核、派发、执行全程可观测、可干预。 · GitHub: https://github.com/cft0808/edict
+- [New API](https://linjunwu985-alt.github.io/ai-atlas/exhibits/new-api.html) — 模型路由网关 · 自托管的大模型统一网关：一个控制台管理多家模型渠道、密钥、路由、用量与成本。 · GitHub: https://github.com/QuantumNous/new-api
+- [GPT-Load](https://linjunwu985-alt.github.io/ai-atlas/exhibits/gpt-load.html) — 模型路由网关 · 面向多通道、多凭据的自托管 AI 网关：一个入口调度 API Key 与订阅账号，自带重试、冷却与用量估算。 · GitHub: https://github.com/tbphp/gpt-load
 
 ## 说明
 
