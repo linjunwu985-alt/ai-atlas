@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js" data-theme="dark" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mcpo · MCP 生态 — AI ATLAS 视觉志</title>
+<meta name="description" content="mcpo：把 MCP 服务器转成 OpenAPI 兼容接口的轻量代理。 为什么收录、三个看点、适合人群与上手建议。">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#07080d">
+<meta name="author" content="AI ATLAS">
+<link rel="canonical" href="https://linjunwu985-alt.github.io/ai-atlas/exhibits/mcpo.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="AI ATLAS · 视觉志">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="mcpo · MCP 生态 — AI ATLAS 视觉志">
+<meta property="og:description" content="mcpo：把 MCP 服务器转成 OpenAPI 兼容接口的轻量代理。 为什么收录、三个看点、适合人群与上手建议。">
+<meta property="og:url" content="https://linjunwu985-alt.github.io/ai-atlas/exhibits/mcpo.html">
+<meta property="og:image" content="https://linjunwu985-alt.github.io/ai-atlas/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="mcpo · MCP 生态 — AI ATLAS 视觉志">
+<meta name="twitter:description" content="mcpo：把 MCP 服务器转成 OpenAPI 兼容接口的轻量代理。 为什么收录、三个看点、适合人群与上手建议。">
+<meta name="twitter:image" content="https://linjunwu985-alt.github.io/ai-atlas/assets/img/og.png">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>(function(){try{var m=localStorage.getItem('atlas:theme')||'dark';var t=m==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m;document.documentElement.dataset.theme=t;}catch(e){}})();</script>
+
+<script>document.documentElement.classList.remove('no-js');</script>
+<style>:root{--room-accent:#E14D86; --exhibit-accent:#E14D86}</style>
+</head>
+<body class="page-exhibit">
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="site-nav" id="siteNav">
+  <div class="site-nav__inner container--wide">
+    <a class="brand" href="../index.html" aria-label="AI ATLAS 首页">
+  <img class="brand__mark" src="../assets/img/logo.svg" alt="" width="34" height="34">
+  <span class="brand__word">AI ATLAS</span>
+  <span class="brand__sub">视觉志</span>
+</a>
+    <nav class="nav-links" aria-label="主导航">
+      <div class="nav-drop" data-nav-drop>
+        <button class="nav-link nav-link--btn is-active" type="button" aria-expanded="false" aria-haspopup="true">展馆 <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="nav-drop__panel" role="menu" aria-label="八个展馆">
+          <a class="nav-drop__all" href="../index.html#rooms" role="menuitem"><span>全部展馆 · 一页一个重点</span><span>302 件藏品 →</span></a>
+          <div class="nav-drop__grid"><a class="nav-drop__item" href="../rooms/nav.html" role="menuitem" style="--ac:#4F8BFF"><span class="nav-drop__num">01</span><span><span class="nav-drop__name"><i></i>导航与发现</span><span class="nav-drop__en">NAVIGATE</span></span><span class="nav-drop__count">24</span></a><a class="nav-drop__item" href="../rooms/models.html" role="menuitem" style="--ac:#8B5CF6"><span class="nav-drop__num">02</span><span><span class="nav-drop__name"><i></i>模型与实验室</span><span class="nav-drop__en">MODELS</span></span><span class="nav-drop__count">40</span></a><a class="nav-drop__item" href="../rooms/skills.html" role="menuitem" style="--ac:#E5A92B"><span class="nav-drop__num">03</span><span><span class="nav-drop__name"><i></i>AI Skill</span><span class="nav-drop__en">SKILLS</span></span><span class="nav-drop__count">31</span></a><a class="nav-drop__item" href="../rooms/workflow.html" role="menuitem" style="--ac:#1F9D73"><span class="nav-drop__num">04</span><span><span class="nav-drop__name"><i></i>自动化工作流</span><span class="nav-drop__en">WORKFLOWS</span></span><span class="nav-drop__count">29</span></a><a class="nav-drop__item" href="../rooms/mcp.html" role="menuitem" style="--ac:#E14D86"><span class="nav-drop__num">05</span><span><span class="nav-drop__name"><i></i>MCP 生态</span><span class="nav-drop__en">MCP</span></span><span class="nav-drop__count">34</span></a><a class="nav-drop__item" href="../rooms/cli.html" role="menuitem" style="--ac:#0EA5E9"><span class="nav-drop__num">06</span><span><span class="nav-drop__name"><i></i>CLI 与编程智能体</span><span class="nav-drop__en">CLI &amp; AGENTS</span></span><span class="nav-drop__count">40</span></a><a class="nav-drop__item" href="../rooms/rank.html" role="menuitem" style="--ac:#F97316"><span class="nav-drop__num">07</span><span><span class="nav-drop__name"><i></i>排行榜与基准</span><span class="nav-drop__en">LEADERBOARDS</span></span><span class="nav-drop__count">24</span></a><a class="nav-drop__item" href="../rooms/more.html" role="menuitem" style="--ac:#C026D3"><span class="nav-drop__num">08</span><span><span class="nav-drop__name"><i></i>隐藏宝藏</span><span class="nav-drop__en">HIDDEN GEMS</span></span><span class="nav-drop__count">80</span></a></div>
+        </div>
+      </div>
+      <a class="nav-link" href="../rooms/skills.html">技能图鉴</a>
+      <a class="nav-link" href="../collection.html">我的藏品<span class="nav-count" data-fav-count hidden>0</span></a>
+      <a class="nav-link" href="../about.html">关于</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="nav-icon nav-search" type="button" data-search-open aria-label="搜索展品" title="搜索展品（⌘K / Ctrl K）"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2" stroke-linecap="round"/></svg><span class="nav-search__label">搜索</span><kbd>⌘K</kbd></button>
+      <button class="nav-icon theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色"><svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M4.6 4.6 6.4 6.4M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" stroke-linecap="round"/></svg></button>
+      <button class="nav-icon nav-burger" type="button" data-menu-toggle aria-label="打开菜单" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu" hidden>
+  <div class="mobile-menu__group">
+    <p class="mobile-menu__label">八个展馆 · EIGHT ROOMS</p>
+    <div class="mobile-menu__rooms">
+      <a class="mobile-menu__room" href="../rooms/nav.html" style="--ac:#4F8BFF"><span>01</span>导航与发现<i></i></a><a class="mobile-menu__room" href="../rooms/models.html" style="--ac:#8B5CF6"><span>02</span>模型与实验室<i></i></a><a class="mobile-menu__room" href="../rooms/skills.html" style="--ac:#E5A92B"><span>03</span>AI Skill<i></i></a><a class="mobile-menu__room" href="../rooms/workflow.html" style="--ac:#1F9D73"><span>04</span>自动化工作流<i></i></a><a class="mobile-menu__room" href="../rooms/mcp.html" style="--ac:#E14D86"><span>05</span>MCP 生态<i></i></a><a class="mobile-menu__room" href="../rooms/cli.html" style="--ac:#0EA5E9"><span>06</span>CLI 与编程智能体<i></i></a><a class="mobile-menu__room" href="../rooms/rank.html" style="--ac:#F97316"><span>07</span>排行榜与基准<i></i></a><a class="mobile-menu__room" href="../rooms/more.html" style="--ac:#C026D3"><span>08</span>隐藏宝藏<i></i></a>
+    </div>
+  </div>
+  <div class="mobile-menu__group">
+    <p class="mobile-menu__label">站内</p>
+    <div class="mobile-menu__links">
+      <a href="../rooms/skills.html"><span>技能图鉴</span><span>31 幅原创插画 →</span></a>
+      <a href="../collection.html"><span>我的藏品</span><span>→</span></a>
+      <a href="../about.html"><span>关于这本图鉴</span><span>→</span></a>
+    </div>
+  </div>
+</div><main id="main" class="exhibit-page container">
+  <nav class="crumbs exhibit-page__crumbs" aria-label="面包屑"><a href="../index.html">首页</a><i>/</i><a href="../rooms/mcp.html">05 MCP 生态</a><i>/</i><span aria-current="page">mcpo</span></nav>
+  <div class="exhibit__grid">
+    <div class="exhibit__viewer" data-viewer>
+      <div class="frame">
+        <div class="frame__bar"><span class="frame__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="frame__url"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>github.com</span></div>
+        <div class="frame__media"><img data-viewer-image src="../assets/shots/mcpo.webp" alt="mcpo 预览图" width="800" height="500" fetchpriority="high"></div>
+      </div>
+      <div class="viewer-caption">
+        <span data-viewer-credit>GitHub 仓库卡片 · 官方社交预览</span>
+        <span>N° 34 / 34</span>
+      </div>
+      <dl class="viewer-plaque">
+        <div><dt>展馆</dt><dd>ROOM 05 · MCP 生态</dd></div>
+        <div><dt>编号</dt><dd>N° 34 / 34</dd></div>
+        <div><dt>图像</dt><dd>官网预览</dd></div>
+      </dl>
+    </div>
+    <div class="exhibit__info">
+      <div class="exhibit__roomline"><span class="dot"></span><a href="../rooms/mcp.html">ROOM 05 · MCP 生态</a><i>/</i><span>开发框架与 SDK</span></div>
+      <h1>mcpo</h1>
+      <p class="exhibit__desc">把 MCP 服务器转成 OpenAPI 兼容接口的轻量代理。</p>
+      <div class="exhibit__actions"><a class="btn btn--primary" href="https://github.com/open-webui/mcpo" target="_blank" rel="noopener noreferrer"><span>访问官网</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn--ghost" href="https://github.com/open-webui/mcpo" target="_blank" rel="noopener noreferrer"><span>GitHub</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button class="fav-btn fav-btn--inline icon-btn" type="button" data-fav="mcpo" aria-label="收藏 mcpo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8c0 5.5-7.5 10.1-7.5 10.1Z" stroke-linejoin="round"/></svg><span class="fav-label">收藏</span></button><button class="icon-btn" type="button" data-copy-link><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.8a2.3 2.3 0 0 0-2.3-2.3H6.8a2.3 2.3 0 0 0-2.3 2.3v6.4a2.3 2.3 0 0 0 2.3 2.3h1.7" stroke-linecap="round"/></svg><span>复制链接</span></button></div>
+      <hr class="rule">
+      <div class="info-block">
+        <div class="info-label">为什么收录</div>
+        <p class="why-text">当你的客户端只支持 OpenAPI/工具调用而不支持 MCP 时，mcpo 可以作为桥接层，让旧生态也能用 MCP 工具。</p>
+      </div>
+      <div class="info-block">
+        <div class="info-label">三个看点</div>
+        <ol class="highlights"><li><span class="num">01</span><span>一行命令代理 MCP 服务器</span></li><li><span class="num">02</span><span>自动生成 OpenAPI 文档</span></li><li><span class="num">03</span><span>带 API Key 保护</span></li></ol>
+      </div>
+      <div class="info-block">
+        <div class="info-label">适合这样的你</div>
+        <div class="fit-chips"><span>MCP 转 OpenAPI</span><span>兼容旧客户端</span><span>Open WebUI 生态</span></div>
+      </div>
+      <div class="tip-box">
+        <div class="info-label">上手建议</div>
+        <p>只在内网或受控环境暴露代理端口，并配置好鉴权。</p>
+      </div>
+      <dl class="specs"><div><dt>定价</dt><dd>开源免费</dd></div><div><dt>地区</dt><dd>全球</dd></div><div><dt>收录分类</dt><dd>MCP 生态 · 开发框架与 SDK</dd></div><div><dt>GitHub Stars</dt><dd>4,451 ★</dd></div></dl>
+      <p class="img-credit">图像说明：GitHub 仓库卡片 · 官方社交预览。 图像版权归原站所有，仅用于索引、介绍与评论。</p>
+    </div>
+  </div>
+  <nav class="pager" aria-label="同馆展品切换">
+    <a class="pager__item" href="mcp-agent.html"><img class="pager__thumb" src="../assets/shots/mcp-agent.400.webp" alt="" width="92" height="58" loading="lazy"><span class="pager__text"><small>← 上一件 · 开发框架与 SDK</small><strong>mcp-agent</strong></span></a>
+    <a class="pager__item pager__item--next" href="mcp-official.html"><span class="pager__text"><small>下一件 · 官方与规范 →</small><strong>Model Context Protocol</strong></span><img class="pager__thumb" src="../assets/shots/mcp-official.400.webp" alt="" width="92" height="58" loading="lazy"></a>
+  </nav>
+  <div class="back-row"><a class="btn btn--ghost btn--sm" href="../rooms/mcp.html"><span>← 返回「MCP 生态」展馆</span></a></div>
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__brand">
+        <a class="brand" href="../index.html" aria-label="AI ATLAS 首页">
+  <img class="brand__mark" src="../assets/img/logo.svg" alt="" width="34" height="34">
+  <span class="brand__word">AI ATLAS</span>
+  <span class="brand__sub">视觉志</span>
+</a>
+        <p>一座聚合精品的 AI 视觉博物馆。302 件藏品，八座展馆，一页只讲一个重点。</p>
+        <span class="footer__badge"><span class="dot"></span> VOL. 01 · CURATED IN 2026.12</span>
+      </div>
+      <div class="footer__cols">
+        <div>
+          <p class="footer__title">展馆 · 01 — 04</p>
+          <div class="footer__links"><a href="../rooms/nav.html"><span>01</span>导航与发现</a><a href="../rooms/models.html"><span>02</span>模型与实验室</a><a href="../rooms/skills.html"><span>03</span>AI Skill</a><a href="../rooms/workflow.html"><span>04</span>自动化工作流</a></div>
+        </div>
+        <div>
+          <p class="footer__title">展馆 · 05 — 08</p>
+          <div class="footer__links"><a href="../rooms/mcp.html"><span>05</span>MCP 生态</a><a href="../rooms/cli.html"><span>06</span>CLI 与编程智能体</a><a href="../rooms/rank.html"><span>07</span>排行榜与基准</a><a href="../rooms/more.html"><span>08</span>隐藏宝藏</a></div>
+        </div>
+        <div>
+          <p class="footer__title">关于本站</p>
+          <div class="footer__links">
+            <a href="../rooms/skills.html">技能图鉴 · 31 幅插画</a>
+            <a href="../collection.html">我的藏品</a>
+            <a href="../about.html">关于这本图鉴</a>
+            <a href="https://github.com/linjunwu985-alt/ai-atlas" target="_blank" rel="noopener noreferrer">GitHub 仓库 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a href="https://github.com/linjunwu985-alt/ai-atlas/issues" target="_blank" rel="noopener noreferrer">纠错与建议 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <p>© 2026 AI ATLAS · 仅作索引、介绍与评论；截图、标识与预览图版权归原站所有。AI Skill 插画为本站原创绘制。</p>
+      <div class="footer__meta">
+        <div class="theme-switch" role="group" aria-label="外观主题">
+          <button type="button" data-theme-set="system">跟随系统</button>
+          <button type="button" data-theme-set="light">浅色</button>
+          <button type="button" data-theme-set="dark" class="is-active">深色</button>
+        </div>
+        <a href="https://github.com/wekobear/personal-blog-template" target="_blank" rel="noopener noreferrer">设计语言参考 Mica Template</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer__wordmark" aria-hidden="true">AI ATLAS</div>
+</footer><div class="search-overlay" id="searchOverlay" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-label="搜索展品">
+    <div class="search-top">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2" stroke-linecap="round"/></svg>
+      <input id="searchInput" type="search" placeholder="搜索 302 件藏品：名称、场景、类型…" autocomplete="off" spellcheck="false" aria-label="搜索展品">
+      <button class="search-close" type="button" data-search-close>ESC</button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="search-foot">
+      <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+      <span><kbd>Enter</kbd> 打开展签</span>
+      <span><kbd>Esc</kbd> 关闭</span>
+    </div>
+  </div>
+</div>
+<script src="../data/atlas-data.js" defer></script>
+<script src="../assets/js/site.js" defer></script>
+</body>
+</html>

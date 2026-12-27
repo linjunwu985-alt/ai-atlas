@@ -1,452 +1,442 @@
-/* AI ATLAS — hero canvas: cobalt horizon dot-field (stars, planet limb, orbits) */
-(function () {
-  "use strict";
+/* Cobalt Horizon — interactive starfield + dotted globe for the AI ATLAS hero.
+   A lightweight canvas study after the reference blog template's hero field. */
+(() => {
+  const hero = document.querySelector("[data-hero]");
+  const canvas = hero && hero.querySelector("[data-hero-canvas]");
+  if (!hero || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-  var AI = (window.ATLAS = window.ATLAS || {});
-  var hero = document.querySelector(".v2-hero");
-  if (!hero) return;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
+  let W = 0, H = 0, DPR = 1;
+  let cx = 0, cy = 0, R = 0, topY = 0;
+  let isDark = document.documentElement.dataset.theme !== "light";
+  let raf = 0, started = 0, paused = true, inView = true;
+  let scrollShift = 0, targetScroll = 0;
+  let dots = [];
+  let stars = [];
+  let pulses = [];
+  const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, active: false };
+  const content = hero.querySelector(".hero__content");
 
-  var wrap = hero.querySelector(".v2-hero__shader");
-  var canvas = hero.querySelector(".v2-hero__canvas");
-  if (!wrap || !canvas) return;
-
-  var ctx = canvas.getContext("2d");
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-
-  var W = 0, H = 0, DPR = 1;
-  var dark = true;
-  var running = false;
-  var raf = 0;
-  var lastTime = 0;
-  var clock = 0;
-  var inView = true;
-  var tabVisible = !document.hidden;
-  var scrollProgress = 0;
-  var scrollTarget = 0;
-  var pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45, active: false };
-  var parallax = { x: 0, y: 0 };
-
-  var stars = [];
-  var dots = [];
-  var rings = [];
-  var beacons = [];
-  var geo = { cx: 0, cy: 0, R: 0, topY: 0 };
-  var planetLayer = document.createElement("canvas");
-
-  function rand(a, b) { return a + Math.random() * (b - a); }
-
-  function computeGeometry() {
-    var topY = H * (W < 640 ? 0.62 : 0.60);
-    var R = W * 1.05;
-    var cx = W / 2;
-    var cy = topY + R;
-    return { cx: cx, cy: cy, R: R, topY: topY };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
 
-  function build() {
-    var s = Math.min(1.3, Math.max(0.68, W / 1440));
-    geo = computeGeometry();
-
-    /* --- stars --- */
+  function buildStars() {
+    const rand = mulberry32(20261227);
     stars = [];
-    var count = Math.round((W * H) / 3400);
-    for (var i = 0; i < count; i++) {
-      var big = Math.random() < 0.055;
+    const count = W < 700 ? 90 : 170;
+    for (let i = 0; i < count; i++) {
+      const nx = 0.03 + rand() * 0.94;
+      const ny = 0.04 + rand() * 0.55;
+      const inTitle = nx > 0.24 && nx < 0.76 && ny > 0.22 && ny < 0.58;
+      if (inTitle && rand() < 0.82) continue;
+      const size = 0.55 + rand() * 1.35;
       stars.push({
-        x: Math.random() * W,
-        y: Math.random() * H * 0.86,
-        r: big ? rand(1.25, 2.05) : rand(0.35, 1.05),
-        a: big ? rand(0.72, 1) : rand(0.22, 0.82),
-        tw: rand(0, Math.PI * 2),
-        sp: rand(0.35, 1.7),
-        blue: Math.random() < 0.34,
-        big: big
+        nx, ny, size,
+        phase: rand() * Math.PI * 2,
+        speed: 0.35 + rand() * 0.8,
+        cross: size > 1.5 && rand() > 0.5,
+        alpha: 0.3 + rand() * 0.62,
       });
     }
+  }
 
-    /* --- planet surface dots (concentric dotted rows hugging the limb) --- */
+  function buildDots() {
     dots = [];
-    var dr = 15 * s;
-    var maxDepth = (H - geo.topY) + 40;
-    var rows = Math.ceil(maxDepth / dr) + 2;
-    for (var k = 1; k <= rows; k++) {
-      var r = geo.R - k * dr;
-      if (r <= 0) break;
-      var maxSin = Math.min(1, (geo.cx + 30) / r);
-      var aMax = Math.asin(maxSin);
-      var step = (11.5 * s) / r;
-      var depthFade = Math.pow(Math.max(0, 1 - k / rows), 0.55);
-      for (var a = -aMax; a <= aMax; a += step) {
-        var y = geo.cy - Math.cos(a) * r;
-        if (y > H + 6) continue;
-        var centerBias = 0.55 + 0.45 * Math.cos(a);
-        var alpha = (0.12 + 0.52 * depthFade) * centerBias;
-        if (Math.random() < 0.03) alpha = Math.min(0.95, alpha + 0.35);
+    const rows = W < 700 ? 46 : 58;
+    const maxLon = W < 700 ? 88 : 118;
+    const rand = mulberry32(77123);
+    for (let i = 1; i <= rows; i++) {
+      const v = i / rows;
+      const phi = 0.045 + v * 1.34;
+      const sinPhi = Math.sin(phi);
+      const ringDots = Math.max(8, Math.round(maxLon * sinPhi));
+      const stagger = (i & 1) * (Math.PI / ringDots);
+      for (let j = 0; j < ringDots; j++) {
+        const theta = (j / ringDots) * Math.PI * 2 + stagger;
         dots.push({
-          x: geo.cx + Math.sin(a) * r,
-          y: y,
-          r: rand(0.75, 1.35) * s,
-          a: alpha
+          ux: sinPhi * Math.cos(theta),
+          uy: -Math.cos(phi),
+          uz: sinPhi * Math.sin(theta),
+          phi,
+          jitter: 0.86 + rand() * 0.3,
+          twPhase: rand() * Math.PI * 2,
+          glint: rand() > 0.975,
         });
       }
     }
-
-    /* --- orbit rings --- */
-    rings = [
-      { rx: W * 0.60, ry: W * 0.185, rot: -0.30, y: geo.topY - H * 0.035, alpha: 0.24, speed: 0.045, phase: 0.6, dash: null },
-      { rx: W * 0.82, ry: W * 0.30, rot: 0.24, y: geo.topY - H * 0.005, alpha: 0.16, speed: -0.03, phase: 2.4, dash: null },
-      { rx: W * 0.46, ry: W * 0.115, rot: -0.52, y: geo.topY - H * 0.105, alpha: 0.15, speed: 0.06, phase: 4.1, dash: [2, 6] }
-    ];
-
-    /* --- bright beacons sitting on the limb --- */
-    beacons = [-0.22, 0.16, 0.34].map(function (dx, idx) {
-      var x = geo.cx + dx * W;
-      var dy = Math.sqrt(Math.max(0, geo.R * geo.R - dx * W * dx * W));
-      return { x: x, y: geo.cy - dy, phase: idx * 1.9, size: idx === 1 ? 1.25 : 1 };
-    });
-
-    renderPlanetLayer();
-  }
-
-  function renderPlanetLayer() {
-    var pw = Math.max(1, Math.round(W * DPR));
-    var ph = Math.max(1, Math.round(H * DPR));
-    planetLayer.width = pw;
-    planetLayer.height = ph;
-    var g = planetLayer.getContext("2d");
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
-    g.clearRect(0, 0, W, H);
-
-    var cx = geo.cx, cy = geo.cy, R = geo.R;
-
-    /* outer atmosphere halo */
-    var haloR = Math.max(W, H) * 0.24;
-    var halo = g.createRadialGradient(cx, cy, R - 6, cx, cy, R + haloR);
-    halo.addColorStop(0, "rgba(126, 174, 255, 0.55)");
-    halo.addColorStop(0.10, "rgba(59, 130, 246, 0.33)");
-    halo.addColorStop(0.32, "rgba(37, 99, 235, 0.13)");
-    halo.addColorStop(0.66, "rgba(29, 78, 216, 0.045)");
-    halo.addColorStop(1, "rgba(29, 78, 216, 0)");
-    g.fillStyle = halo;
-    g.fillRect(0, 0, W, H);
-
-    /* planet disk */
-    g.save();
-    g.beginPath();
-    g.arc(cx, cy, R, 0, Math.PI * 2);
-    g.clip();
-    var disk = g.createLinearGradient(0, geo.topY, 0, H);
-    disk.addColorStop(0, "rgba(15, 26, 58, 0.90)");
-    disk.addColorStop(0.25, "rgba(9, 16, 38, 0.94)");
-    disk.addColorStop(1, "rgba(5, 9, 22, 0.985)");
-    g.fillStyle = disk;
-    g.fillRect(0, 0, W, H);
-
-    /* inner rim glow along the limb */
-    var rim = g.createRadialGradient(cx, cy, R - Math.min(150, R * 0.2), cx, cy, R);
-    rim.addColorStop(0, "rgba(59, 130, 246, 0)");
-    rim.addColorStop(0.75, "rgba(59, 130, 246, 0.10)");
-    rim.addColorStop(1, "rgba(147, 197, 253, 0.34)");
-    g.fillStyle = rim;
-    g.fillRect(0, 0, W, H);
-
-    /* faint latitude structure lines */
-    g.strokeStyle = "rgba(147, 197, 253, 0.055)";
-    g.lineWidth = 1;
-    var dr = 15 * Math.min(1.3, Math.max(0.68, W / 1440));
-    for (var k = 4; k < 40; k += 4) {
-      var rr = R - k * dr;
-      if (rr <= 0) break;
-      g.beginPath();
-      g.arc(cx, cy, rr, Math.PI * 1.12, Math.PI * 1.88);
-      g.stroke();
-    }
-
-    /* surface dots */
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i];
-      g.fillStyle = "rgba(147, 197, 253, " + d.a.toFixed(3) + ")";
-      g.beginPath();
-      g.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      g.fill();
-    }
-
-    /* limb bloom */
-    g.lineWidth = 9;
-    g.strokeStyle = "rgba(96, 165, 250, 0.16)";
-    g.beginPath();
-    g.arc(cx, cy, R - 1, Math.PI * 0.96, Math.PI * 2.04);
-    g.stroke();
-
-    /* bright limb line with glow */
-    g.save();
-    g.shadowColor = "rgba(96, 165, 250, 0.95)";
-    g.shadowBlur = 24;
-    g.strokeStyle = "rgba(214, 232, 255, 0.95)";
-    g.lineWidth = 1.7;
-    g.beginPath();
-    g.arc(cx, cy, R, Math.PI * 0.94, Math.PI * 2.06);
-    g.stroke();
-    g.restore();
-
-    /* hot spots on the horizon */
-    [-0.18, 0.06, 0.27].forEach(function (dx, idx) {
-      var hx = cx + dx * W;
-      var hy = cy - Math.sqrt(Math.max(0, R * R - dx * W * dx * W));
-      var hr = (idx === 1 ? 210 : 150) * Math.min(1.25, Math.max(0.7, W / 1440));
-      var hg = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
-      hg.addColorStop(0, idx === 1 ? "rgba(191, 219, 254, 0.34)" : "rgba(147, 197, 253, 0.22)");
-      hg.addColorStop(0.45, "rgba(59, 130, 246, 0.10)");
-      hg.addColorStop(1, "rgba(59, 130, 246, 0)");
-      g.fillStyle = hg;
-      g.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
-    });
-
-    g.restore();
   }
 
   function resize() {
-    var rect = wrap.getBoundingClientRect();
-    W = Math.max(rect.width, 320);
-    H = Math.max(rect.height, 480);
+    const rect = hero.getBoundingClientRect();
+    W = Math.max(Math.round(rect.width), 320);
+    H = Math.max(Math.round(rect.height), 560);
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    build();
-    if (!running) renderStatic();
+    const small = W < 700;
+    R = small ? Math.max(W * 0.62, 230) : Math.min(W * 0.62, H * 1.02);
+    topY = H * (small ? 0.64 : 0.56);
+    cx = W / 2;
+    cy = topY + R;
+    buildStars();
+    buildDots();
+    if (reduceMotion.matches) draw(0);
   }
 
-  function draw(time) {
-    ctx.clearRect(0, 0, W, H);
-
-    /* smooth pointer + scroll */
-    pointer.x += (pointer.tx - pointer.x) * 0.045;
-    pointer.y += (pointer.ty - pointer.y) * 0.045;
-    parallax.x = (pointer.x - 0.5) * -16;
-    parallax.y = (pointer.y - 0.45) * -9;
-    scrollProgress += (scrollTarget - scrollProgress) * 0.08;
-
-    var px = parallax.x * 0.35;
-    var py = parallax.y * 0.35;
-
-    /* stars */
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      var tw = 0.72 + 0.28 * Math.sin(time * s.sp + s.tw);
-      var alpha = s.a * tw;
-      var x = s.x + parallax.x * (s.big ? 1.15 : 0.8);
-      var y = s.y + parallax.y * (s.big ? 1.15 : 0.8);
-      if (x < -4 || x > W + 4 || y < -4 || y > H + 4) continue;
-      if (s.big) {
-        ctx.save();
-        ctx.shadowColor = s.blue ? "rgba(147,197,253,0.9)" : "rgba(255,255,255,0.85)";
-        ctx.shadowBlur = 10;
-        ctx.fillStyle = s.blue ? "rgba(196, 222, 255," + alpha.toFixed(3) + ")" : "rgba(255,255,255," + alpha.toFixed(3) + ")";
+  function drawStars(t) {
+    for (const s of stars) {
+      const tw = 0.62 + 0.38 * Math.sin(t * s.speed + s.phase);
+      const a = s.alpha * tw * (isDark ? 1 : 0.55);
+      const x = s.nx * W + (pointer.x - 0.5) * 8 * (1 - s.ny);
+      const y = s.ny * H + (pointer.y - 0.5) * 5 * (1 - s.ny);
+      if (s.cross) {
+        const len = s.size * 2.6;
+        ctx.strokeStyle = isDark ? `rgba(200,220,255,${a * 0.8})` : `rgba(35,56,201,${a * 0.7})`;
+        ctx.lineWidth = 0.8;
         ctx.beginPath();
-        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.moveTo(x - len, y); ctx.lineTo(x + len, y);
+        ctx.moveTo(x, y - len); ctx.lineTo(x, y + len);
+        ctx.stroke();
+      }
+      ctx.fillStyle = isDark ? `rgba(222,235,255,${a})` : `rgba(35,56,201,${a * 0.8})`;
+      ctx.beginPath();
+      ctx.arc(x, y, s.size * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawAtmosphere() {
+    // Soft dome light behind the crest
+    const g = ctx.createRadialGradient(cx, cy - R * 0.12, R * 0.1, cx, cy - R * 0.02, R * 1.2);
+    if (isDark) {
+      g.addColorStop(0, "rgba(40, 84, 214, 0.30)");
+      g.addColorStop(0.42, "rgba(22, 48, 148, 0.34)");
+      g.addColorStop(0.72, "rgba(12, 22, 68, 0.26)");
+      g.addColorStop(1, "rgba(7, 8, 13, 0)");
+    } else {
+      g.addColorStop(0, "rgba(84, 120, 255, 0.20)");
+      g.addColorStop(0.45, "rgba(60, 92, 230, 0.16)");
+      g.addColorStop(0.76, "rgba(35, 56, 201, 0.07)");
+      g.addColorStop(1, "rgba(246, 244, 238, 0)");
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Rim halo
+    const ring = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.13);
+    if (isDark) {
+      ring.addColorStop(0, "rgba(60, 120, 255, 0)");
+      ring.addColorStop(0.55, "rgba(58, 120, 255, 0.26)");
+      ring.addColorStop(0.74, "rgba(130, 190, 255, 0.18)");
+      ring.addColorStop(1, "rgba(60, 120, 255, 0)");
+    } else {
+      ring.addColorStop(0, "rgba(35, 56, 201, 0)");
+      ring.addColorStop(0.58, "rgba(70, 108, 255, 0.15)");
+      ring.addColorStop(0.78, "rgba(130, 170, 255, 0.09)");
+      ring.addColorStop(1, "rgba(35, 56, 201, 0)");
+    }
+    ctx.fillStyle = ring;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.14, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Solid planet body gradient
+    const body = ctx.createLinearGradient(0, topY, 0, H + 40);
+    if (isDark) {
+      body.addColorStop(0, "rgba(18, 32, 86, 0.72)");
+      body.addColorStop(0.3, "rgba(10, 17, 46, 0.82)");
+      body.addColorStop(0.72, "rgba(7, 8, 16, 0.86)");
+      body.addColorStop(1, "rgba(7, 8, 13, 0.9)");
+    } else {
+      body.addColorStop(0, "rgba(214, 224, 252, 0.78)");
+      body.addColorStop(0.35, "rgba(226, 231, 248, 0.66)");
+      body.addColorStop(0.75, "rgba(240, 239, 235, 0.72)");
+      body.addColorStop(1, "rgba(246, 244, 238, 0.9)");
+    }
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawDots(t) {
+    const yaw = t * 0.045;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+    const tilt = (pointer.y - 0.5) * 0.16;
+    const cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+    // Six brightness buckets keep the lattice fast
+    const buckets = [[], [], [], [], [], []];
+    for (const d of dots) {
+      const x1 = d.ux * cosY + d.uz * sinY;
+      const z1 = -d.ux * sinY + d.uz * cosY;
+      const y2 = d.uy * cosT - z1 * sinT * 0.55;
+      const z2 = z1 * cosT + d.uy * sinT * 0.55;
+      if (z2 < -0.12) continue;
+      const capFade = 1 - smoothstep(0.5, 1.4, d.phi);
+      if (capFade <= 0.02) continue;
+      const front = 0.3 + 0.7 * smoothstep(-0.12, 0.6, z2);
+      const radial = Math.sqrt(x1 * x1 + y2 * y2);
+      const limb = smoothstep(0.74, 0.99, radial);
+      let bright = front * capFade * (0.42 + 0.4 * (1 - d.phi / 1.4)) + limb * 0.34 * capFade;
+      bright *= 0.9 + 0.1 * Math.sin(t * 1.25 + d.twPhase);
+      bright *= d.jitter;
+      const b = clamp(bright, 0, 1);
+      const sx = cx + x1 * R;
+      const sy = cy + y2 * R;
+      if (sy > H + 12) continue;
+      const rad = 0.72 + b * 1.25;
+      const bi = Math.min(5, Math.floor(b * 6));
+      buckets[bi].push(sx, sy, rad);
+    }
+    const colors = isDark
+      ? [
+          "rgba(74, 106, 230, 0.30)",
+          "rgba(86, 126, 246, 0.44)",
+          "rgba(104, 152, 255, 0.58)",
+          "rgba(136, 182, 255, 0.72)",
+          "rgba(180, 212, 255, 0.86)",
+          "rgba(232, 243, 255, 0.96)",
+        ]
+      : [
+          "rgba(72, 98, 208, 0.24)",
+          "rgba(62, 90, 214, 0.38)",
+          "rgba(48, 78, 218, 0.52)",
+          "rgba(38, 64, 204, 0.66)",
+          "rgba(29, 50, 180, 0.8)",
+          "rgba(20, 36, 140, 0.92)",
+        ];
+    for (let i = 0; i < 6; i++) {
+      const arr = buckets[i];
+      if (!arr.length) continue;
+      ctx.fillStyle = colors[i];
+      ctx.beginPath();
+      for (let k = 0; k < arr.length; k += 3) {
+        const x = arr[k], y = arr[k + 1], r = arr[k + 2];
+        ctx.moveTo(x + r, y);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+    // bright glints
+    for (const d of dots) {
+      if (!d.glint) continue;
+      const x1 = d.ux * cosY + d.uz * sinY;
+      const z1 = -d.ux * sinY + d.uz * cosY;
+      const y2 = d.uy * cosT - z1 * sinT * 0.55;
+      const z2 = z1 * cosT + d.uy * sinT * 0.55;
+      if (z2 < 0.05 || d.phi > 1.28) continue;
+      const sx = cx + x1 * R, sy = cy + y2 * R;
+      if (sy > H - 20) continue;
+      const a = 0.55 + 0.4 * Math.sin(t * 1.8 + d.twPhase);
+      ctx.fillStyle = isDark ? `rgba(235,246,255,${a})` : `rgba(35,56,201,${a * 0.8})`;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, 16);
+      halo.addColorStop(0, isDark ? `rgba(150,200,255,${a * 0.55})` : `rgba(80,110,255,${a * 0.3})`);
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawHorizon(t) {
+    // Bright crest line
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, Math.PI * 1.04, Math.PI * 1.96);
+    const lg = ctx.createLinearGradient(cx - R, 0, cx + R, 0);
+    if (isDark) {
+      lg.addColorStop(0, "rgba(90,140,255,0)");
+      lg.addColorStop(0.2, "rgba(110,165,255,0.36)");
+      lg.addColorStop(0.5, "rgba(205,230,255,0.92)");
+      lg.addColorStop(0.8, "rgba(110,165,255,0.36)");
+      lg.addColorStop(1, "rgba(90,140,255,0)");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1.6;
+      ctx.shadowColor = "rgba(92, 144, 255, 0.9)";
+      ctx.shadowBlur = 22;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 5;
+      ctx.globalAlpha = 0.16;
+      ctx.stroke();
+    } else {
+      lg.addColorStop(0, "rgba(35,56,201,0)");
+      lg.addColorStop(0.25, "rgba(35,56,201,0.28)");
+      lg.addColorStop(0.5, "rgba(72,104,255,0.7)");
+      lg.addColorStop(0.75, "rgba(35,56,201,0.28)");
+      lg.addColorStop(1, "rgba(35,56,201,0)");
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Orbit arcs + satellites
+    const orbits = [
+      { rot: -0.16, rx: R * 1.2, ry: R * 0.34, oy: -R * 0.16, a0: 1.06, a1: 1.94, speed: 0.15, phase: 1.2, alpha: 0.28 },
+      { rot: 0.2, rx: R * 1.34, ry: R * 0.42, oy: -R * 0.23, a0: 0.98, a1: 1.82, speed: -0.1, phase: 2.4, alpha: 0.16 },
+      { rot: -0.3, rx: R * 1.48, ry: R * 0.5, oy: -R * 0.3, a0: 1.12, a1: 1.96, speed: 0.065, phase: 0.5, alpha: 0.1 },
+    ];
+    for (const o of orbits) {
+      ctx.save();
+      ctx.translate(cx, cy + o.oy);
+      ctx.rotate(o.rot);
+      ctx.strokeStyle = isDark ? `rgba(164, 196, 255, ${o.alpha})` : `rgba(35, 56, 201, ${o.alpha * 0.7})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, o.rx, o.ry, 0, Math.PI * o.a0, Math.PI * o.a1);
+      ctx.stroke();
+      // satellite
+      const ang = o.phase + t * o.speed;
+      const sx = Math.cos(ang) * o.rx;
+      const sy = Math.sin(ang) * o.ry;
+      const visible = ang > Math.PI * o.a0 * 0.92 && ang < Math.PI * o.a1 * 1.02;
+      if (visible) {
+        const halo = ctx.createRadialGradient(sx, sy, 0, sx, sy, 18);
+        halo.addColorStop(0, isDark ? "rgba(225,240,255,0.95)" : "rgba(35,56,201,0.75)");
+        halo.addColorStop(0.28, isDark ? "rgba(120,170,255,0.5)" : "rgba(80,110,255,0.28)");
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 18, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.fillStyle = s.blue
-          ? "rgba(191, 219, 254," + alpha.toFixed(3) + ")"
-          : "rgba(255,255,255," + alpha.toFixed(3) + ")";
+        ctx.fillStyle = isDark ? "#f2f8ff" : "#2338c9";
         ctx.beginPath();
-        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 2.6, 0, Math.PI * 2);
         ctx.fill();
       }
-    }
-
-    /* orbit rings + moving satellites */
-    for (var rIdx = 0; rIdx < rings.length; rIdx++) {
-      var ring = rings[rIdx];
-      ctx.save();
-      ctx.translate(geo.cx + px * 0.6, ring.y + py * 0.6);
-      ctx.rotate(ring.rot);
-      ctx.strokeStyle = "rgba(147, 197, 253, " + ring.alpha + ")";
-      ctx.lineWidth = 1;
-      if (ring.dash) ctx.setLineDash(ring.dash);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      /* satellite */
-      var t = ring.phase + time * ring.speed;
-      var sx = Math.cos(t) * ring.rx;
-      var sy = Math.sin(t) * ring.ry;
-      ctx.shadowColor = "rgba(147, 197, 253, 0.95)";
-      ctx.shadowBlur = 14;
-      ctx.fillStyle = "rgba(236, 245, 255, 0.95)";
-      ctx.beginPath();
-      ctx.arc(sx, sy, 2.1, 0, Math.PI * 2);
-      ctx.fill();
       ctx.restore();
     }
-
-    /* planet layer */
-    var shiftY = scrollProgress * 46;
-    ctx.drawImage(planetLayer, px * 0.5, py * 0.5 + shiftY, W, H);
-
-    /* beacons pulsing on the limb */
-    for (var bIdx = 0; bIdx < beacons.length; bIdx++) {
-      var b = beacons[bIdx];
-      var pulse = 0.55 + 0.45 * Math.sin(time * 1.15 + b.phase);
-      var bx = b.x + px * 0.5;
-      var by = b.y + py * 0.5 + shiftY;
-      var bg = ctx.createRadialGradient(bx, by, 0, bx, by, 26 * b.size);
-      bg.addColorStop(0, "rgba(224, 240, 255, " + (0.75 * pulse + 0.2).toFixed(3) + ")");
-      bg.addColorStop(0.35, "rgba(125, 190, 255, " + (0.35 * pulse).toFixed(3) + ")");
-      bg.addColorStop(1, "rgba(59, 130, 246, 0)");
-      ctx.fillStyle = bg;
-      ctx.beginPath();
-      ctx.arc(bx, by, 26 * b.size, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(244, 249, 255, 0.95)";
-      ctx.beginPath();
-      ctx.arc(bx, by, 1.9 * b.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    /* subtle bottom vignette to blend into the next section */
-    var veil = ctx.createLinearGradient(0, H - 170, 0, H);
-    veil.addColorStop(0, "rgba(9, 10, 14, 0)");
-    veil.addColorStop(1, "rgba(9, 10, 14, 0.55)");
-    ctx.fillStyle = veil;
-    ctx.fillRect(0, H - 170, W, 170);
   }
 
-  function renderStatic() {
-    if (!dark) return;
-    draw(0);
+  function drawPulses(now) {
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      const k = (now - p.start) / 1100;
+      if (k >= 1) { pulses.splice(i, 1); continue; }
+      const radius = 10 + k * 150;
+      const alpha = (1 - k) * 0.5;
+      ctx.strokeStyle = isDark ? `rgba(180, 210, 255, ${alpha})` : `rgba(35, 56, 201, ${alpha * 0.7})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function draw(t) {
+    const now = performance.now();
+    pointer.x += (pointer.tx - pointer.x) * 0.045;
+    pointer.y += (pointer.ty - pointer.y) * 0.045;
+    scrollShift += (targetScroll - scrollShift) * 0.09;
+    ctx.clearRect(0, 0, W, H);
+    ctx.save();
+    const shiftX = (pointer.x - 0.5) * -22;
+    const shiftY = (pointer.y - 0.5) * -10 - scrollShift * 46;
+    ctx.translate(shiftX, shiftY);
+    drawStars(t);
+    drawAtmosphere();
+    drawDots(t);
+    drawHorizon(t);
+    drawPulses(now);
+    ctx.restore();
   }
 
   function frame(now) {
-    if (!running) return;
-    var dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
-    lastTime = now;
-    clock += dt;
-    draw(clock);
+    if (paused) return;
+    const t = (now - started) / 1000;
+    draw(t);
     raf = requestAnimationFrame(frame);
   }
-
   function start() {
-    if (running || !dark || reduced.matches) return;
-    running = true;
-    lastTime = 0;
-    raf = requestAnimationFrame(frame);
+    if (paused) {
+      paused = false;
+      started = performance.now() - 4000;
+      raf = requestAnimationFrame(frame);
+    }
   }
-
   function stop() {
-    running = false;
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
+    paused = true;
+    cancelAnimationFrame(raf);
   }
-
-  function clear() {
-    ctx.clearRect(0, 0, W, H);
-  }
-
   function syncRunning() {
-    if (!dark) {
-      stop();
-      clear();
-      return;
-    }
-    if (reduced.matches) {
-      stop();
-      renderStatic();
-      return;
-    }
-    if (inView && tabVisible) start();
+    if (inView && !document.hidden && !reduceMotion.matches) start();
     else stop();
+    if (reduceMotion.matches) draw(0);
   }
 
-  function setTheme(isDark) {
-    dark = !!isDark;
-    wrap.setAttribute("data-ready", "true");
-    if (dark) {
-      build();
-      syncRunning();
-    } else {
-      stop();
-      clear();
+  // Scroll parallax for hero content
+  function onScroll() {
+    const rect = hero.getBoundingClientRect();
+    const span = Math.max(rect.height * 0.85, 1);
+    const p = clamp(-rect.top / span, 0, 1.1);
+    targetScroll = p;
+    if (content) {
+      content.style.setProperty("--hero-shift", `${(p * 76).toFixed(1)}px`);
+      content.style.opacity = String(Math.max(0.1, 1 - p * 1.12));
     }
+    if (reduceMotion.matches) draw(0);
   }
 
-  /* --- scroll parallax for hero content --- */
-  function computeScroll(immediate) {
-    if (reduced.matches) {
-      hero.style.removeProperty("--hero-scroll-shift");
-      hero.style.removeProperty("--hero-scroll-opacity");
-      scrollTarget = 0;
-      return;
-    }
-    var rect = hero.getBoundingClientRect();
-    var span = Math.max(rect.height * 0.85, 1);
-    var progress = Math.max(0, Math.min(1.25, -rect.top / span));
-    scrollTarget = progress;
-    if (immediate) scrollProgress = progress;
-    var clamped = Math.max(0, Math.min(1, progress));
-    hero.style.setProperty("--hero-scroll-shift", (clamped * 84).toFixed(1) + "px");
-    hero.style.setProperty("--hero-scroll-opacity", Math.max(0.14, 1 - clamped * 1.12).toFixed(3));
-  }
-
-  /* --- events --- */
-  var scrollRaf = 0;
-  window.addEventListener("scroll", function () {
-    if (!scrollRaf) scrollRaf = requestAnimationFrame(function () { scrollRaf = 0; computeScroll(false); });
+  hero.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+    const r = hero.getBoundingClientRect();
+    pointer.tx = clamp((e.clientX - r.left) / r.width, 0, 1);
+    pointer.ty = clamp((e.clientY - r.top) / r.height, 0, 1);
+  }, { passive: true });
+  hero.addEventListener("pointerleave", () => { pointer.tx = 0.5; pointer.ty = 0.5; });
+  hero.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("a, button, input, select, textarea")) return;
+    const r = hero.getBoundingClientRect();
+    pulses.push({ x: e.clientX - r.left, y: e.clientY - r.top, start: performance.now() });
+    if (reduceMotion.matches) draw(0);
   }, { passive: true });
 
-  wrap.addEventListener("pointermove", function (e) {
-    if (!finePointer.matches && e.pointerType !== "mouse") return;
-    var rect = wrap.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    pointer.tx = (e.clientX - rect.left) / rect.width;
-    pointer.ty = (e.clientY - rect.top) / rect.height;
-  }, { passive: true });
-  hero.addEventListener("pointerleave", function () {
-    pointer.tx = 0.5;
-    pointer.ty = 0.45;
-  }, { passive: true });
-
-  if ("ResizeObserver" in window) {
-    var ro = new ResizeObserver(function () { resize(); });
-    ro.observe(wrap);
-  } else {
-    window.addEventListener("resize", resize);
+  if (content) {
+    content.style.transform = "translate3d(0, calc(-12px - var(--hero-shift, 0px)), 0)";
   }
 
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (entries) {
-      inView = entries.some(function (entry) { return entry.isIntersecting; });
-      syncRunning();
-    }, { rootMargin: "80px 0px", threshold: 0.01 });
-    io.observe(hero);
-  }
-
-  document.addEventListener("visibilitychange", function () {
-    tabVisible = !document.hidden;
-    syncRunning();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => { resize(); onScroll(); if (reduceMotion.matches) draw(0); });
+  document.addEventListener("visibilitychange", syncRunning);
+  reduceMotion.addEventListener("change", syncRunning);
+  window.addEventListener("atlas:theme", (e) => {
+    isDark = e.detail !== "light";
+    if (reduceMotion.matches) draw(0);
   });
-
-  var onMotionChange = function () {
-    computeScroll(true);
+  new IntersectionObserver((entries) => {
+    inView = entries.some((en) => en.isIntersecting);
     syncRunning();
-    if (reduced.matches && dark) renderStatic();
-  };
-  if (reduced.addEventListener) reduced.addEventListener("change", onMotionChange);
-  else if (reduced.addListener) reduced.addListener(onMotionChange);
+  }, { rootMargin: "80px 0px", threshold: 0.01 }).observe(hero);
 
-  /* --- boot --- */
+  // Pause pointer tracking work on touch devices
+  if (coarse.matches) pointer.active = false;
+
   resize();
-  computeScroll(true);
-  dark = AI.resolvedTheme ? AI.resolvedTheme() === "dark" : true;
-  setTheme(dark);
-
-  ATLAS.heroEngine = {
-    setTheme: setTheme,
-    resize: resize
-  };
+  onScroll();
+  syncRunning();
 })();
