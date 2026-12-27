@@ -2323,5 +2323,47 @@
     "imgType": "screenshot",
     "credit": "真实首页截图 · 2026.12 采集",
     "source": "https://gpt-load.com/"
+  },
+  "orca": {
+    "img": "assets/shots/orca.webp",
+    "imgSmall": "assets/shots/orca.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://orca.dev/"
+  },
+  "vibex": {
+    "img": "assets/shots/vibex.webp",
+    "imgSmall": "assets/shots/vibex.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://vibex-ai.dev/"
+  },
+  "paseo": {
+    "img": "assets/shots/paseo.webp",
+    "imgSmall": "assets/shots/paseo.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://paseo.sh/"
+  },
+  "paradev": {
+    "img": "assets/shots/paradev.webp",
+    "imgSmall": "assets/shots/paradev.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://paradev.com/"
+  },
+  "claude-squad": {
+    "img": "assets/shots/claude-squad.webp",
+    "imgSmall": "assets/shots/claude-squad.400.webp",
+    "imgType": "screenshot",
+    "credit": "项目官方界面截图 · 2026.12",
+    "source": "https://smtg-ai.github.io/claude-squad/"
+  },
+  "emdash": {
+    "img": "assets/shots/emdash.webp",
+    "imgSmall": "assets/shots/emdash.400.webp",
+    "imgType": "screenshot",
+    "credit": "真实首页截图 · 2026.12 采集",
+    "source": "https://emdash.com/classic"
   }
 }

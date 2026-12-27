@@ -1,6 +1,6 @@
 # AI ATLAS · 视觉志
 
-> 一座聚合精品的 AI 视觉博物馆：310 件藏品、9 座展馆、50 个子类；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配单独绘制的原创插画。
+> 一座聚合精品的 AI 视觉博物馆：316 件藏品、9 座展馆、51 个子类；每页一个重点，每件展品一页独立展签，31 个 AI Skill 均配单独绘制的原创插画。
 
 - 站点：https://linjunwu985-alt.github.io/ai-atlas/
 - 源码：https://github.com/linjunwu985-alt/ai-atlas
@@ -24,7 +24,7 @@
 - [06 CLI 与编程智能体](https://linjunwu985-alt.github.io/ai-atlas/rooms/cli.html) — 40 件 · 从终端到云端，把任务派给 Agent
 - [07 排行榜与基准](https://linjunwu985-alt.github.io/ai-atlas/rooms/rank.html) — 24 件 · 别被单张榜单带节奏
 - [08 隐藏宝藏](https://linjunwu985-alt.github.io/ai-atlas/rooms/more.html) — 80 件 · 那些你还没想到，但会天天用到的
-- [09 多机器人总控](https://linjunwu985-alt.github.io/ai-atlas/rooms/control.html) — 8 件 · 一个面板，管好所有机器人与模型
+- [09 多机器人总控](https://linjunwu985-alt.github.io/ai-atlas/rooms/control.html) — 14 件 · 一个面板，管好所有机器人与模型
 
 ## 31 件 AI Skill 与原创插画
 
@@ -62,6 +62,12 @@
 
 ## 09 多机器人总控 · GitHub 开源项目
 
+- [Orca](https://linjunwu985-alt.github.io/ai-atlas/exhibits/orca.html) — Agent 总控台 · 开源 Agent IDE 与多机器人总控台：把 Claude Code、Codex、Grok 等 Agent 编成一支 Bot 舰队，在桌面、手机与远程机器上统一调度。 · GitHub: https://github.com/stablyai/orca
+- [VibeX](https://linjunwu985-alt.github.io/ai-atlas/exhibits/vibex.html) — Agent 总控台 · 本地优先的 AI 编程工作台：内置 59+ Agent，把多供应商模型路由、Agent 团队、会话与 Git 终端收进一个界面。 · GitHub: https://github.com/vibex-ai/vibex
+- [Paseo](https://linjunwu985-alt.github.io/ai-atlas/exhibits/paseo.html) — Agent 总控台 · 开源 Agent 开发环境：在任意机器上同时运行多个编程 Agent，用桌面和手机统一调度、审查与合并。 · GitHub: https://github.com/getpaseo/paseo
+- [Paradev](https://linjunwu985-alt.github.io/ai-atlas/exhibits/paradev.html) — Agent 总控台 · 原名 Superset 的开源 Agent 工作台：每个任务独立 worktree，可本地或云端并行跑一支编程 Agent 军团。 · GitHub: https://github.com/ParadevAI/Paradev
+- [Claude Squad](https://linjunwu985-alt.github.io/ai-atlas/exhibits/claude-squad.html) — Agent 总控台 · 终端里的多 Agent 总管：一个窗口管理多个 Claude Code、Codex、OpenCode 与 Amp 实例，各自隔离、后台干活。 · GitHub: https://github.com/smtg-ai/claude-squad
+- [Emdash Classic](https://linjunwu985-alt.github.io/ai-atlas/exhibits/emdash.html) — Agent 总控台 · 开源桌面 Agent 开发环境：在隔离 worktree 里并行跑多个编程 Agent，还能把 Linear、GitHub 工单直接派给 Agent。 · GitHub: https://github.com/generalaction/emdash
 - [AstrBot](https://linjunwu985-alt.github.io/ai-atlas/exhibits/astrbot.html) — 多平台机器人 · 开源 AI Agent 与聊天机器人平台：一套后台把多个消息平台、多个模型和插件统一管起来。 · GitHub: https://github.com/AstrBotDevs/AstrBot
 - [LangBot](https://linjunwu985-alt.github.io/ai-atlas/exhibits/langbot.html) — 多平台机器人 · 生产级 AI Agent 机器人与对话平台：把模型、工作流、知识库和多平台机器人收进一个仪表盘。 · GitHub: https://github.com/langbot-app/LangBot
 - [Koishi](https://linjunwu985-alt.github.io/ai-atlas/exhibits/koishi.html) — 多平台机器人 · 跨平台、可扩展的 TypeScript 聊天机器人框架：一个控制台管理多账户、多平台机器人与 3000+ 插件。 · GitHub: https://github.com/koishijs/koishi

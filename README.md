@@ -1,6 +1,6 @@
 # AI ATLAS · 视觉志
 
-一座可以慢慢逛的 AI 视觉博物馆：聚合全球 **310 件** AI 精品，分成 **9 座展馆**；**每页一个重点**，每件展品都有独立展签，**31 个 AI Skill 全部配单独绘制的原创插画**。最新加入第 09 展馆「多机器人总控」，收录 8 个来自 GitHub 的多机器人 / 多模型总控开源项目。
+一座可以慢慢逛的 AI 视觉博物馆：聚合全球 **316 件** AI 精品，分成 **9 座展馆**；**每页一个重点**，每件展品都有独立展签，**31 个 AI Skill 全部配单独绘制的原创插画**。第 09 展馆「多机器人总控」收录 14 个来自 GitHub 的开源项目，涵盖 Agent 总控台、多平台机器人、多实例编排与模型路由网关。
 
 **线上地址**：<https://linjunwu985-alt.github.io/ai-atlas/>
 
@@ -12,11 +12,11 @@
 
 1. **首页**：一个星野首屏 + 九座展馆的海报入口（3×3）+ 特别展「31 个技能，31 幅亲手画的插画」。
 2. **展馆页**（9 页）：每页只讲一个主题。顶部是展馆信息，接着是唯一的「馆长首选」，最后是本馆藏品的子类筛选网格。
-3. **展品展签页**（310 页）：每页只讲一件藏品。大图在左，右边是导语、为什么收录、三个看点、适合人群、上手建议与信息卡；底部可切换同馆上一件 / 下一件。
+3. **展品展签页**（316 页）：每页只讲一件藏品。大图在左，右边是导语、为什么收录、三个看点、适合人群、上手建议与信息卡；底部可切换同馆上一件 / 下一件。
 
 另外还有：
 
-- **多机器人总控（第 09 展馆）**：`rooms/control.html` 收录 8 个 GitHub 开源项目，分为「多平台机器人 / 总控与编排 / 模型路由网关」三个子类，回答「怎么用一个面板统一管理多个机器人与多家模型」。
+- **多机器人总控（第 09 展馆）**：`rooms/control.html` 收录 14 个 GitHub 开源项目，分为「Agent 总控台 / 多平台机器人 / 总控与编排 / 模型路由网关」四个子类，回答「怎么用一个面板统一管理多个机器人、编程 Agent 与多家模型」。馆长首选为 Orca。
 - **技能图鉴**：`rooms/skills.html` 专门展示 31 个 AI Skill。每个技能都有一幅 **1600×1000 原创插画**（矢量源文件在 `assets/skills/src/`），展签页可以一键在「原创插画」与「官网预览 / 旧版封面」之间切换。
 - **站内搜索**：按 `⌘K` / `Ctrl K` / `/` 或点击导航搜索，按名称、子类、类型与说明加权检索。
 - **我的藏品**：卡片和展签页都可以点亮心形收藏，收藏保存在浏览器 `localStorage`，不上传任何数据。
@@ -27,26 +27,32 @@
 
 | 项目 | 数量 | 说明 |
 | --- | ---: | --- |
-| 精选藏品 | 310 | 9 座展馆、50 个子类 |
+| 精选藏品 | 316 | 9 座展馆、51 个子类 |
 | 展馆 | 9 | 导航与发现 / 模型与实验室 / AI Skill / 自动化工作流 / MCP 生态 / CLI 与编程智能体 / 排行榜与基准 / 隐藏宝藏 / 多机器人总控 |
 | AI Skill 原创插画 | 31 | 为每个技能单独绘制、单独构图；WebP 成品 + SVG 矢量源 |
-| 实拍 / 仓库卡片 / 官方预览 | 293 | 原站公开页面截图、GitHub 仓库卡片、官方看板截图、官方社交预览图 |
+| 实拍 / 仓库卡片 / 官方预览 | 299 | 原站公开页面截图、GitHub 仓库卡片、官方看板截图、官方社交预览图 |
 | 旧版原创星图封面 | 17 | 官网被登录墙或风控拦截时保留的明确标注封面，不冒充实拍 |
 
 ### 第 09 展馆「多机器人总控」收录清单
 
 | 子类 | 项目 | GitHub | 用途 |
 | --- | --- | --- | --- |
-| 多平台机器人 | AstrBot（馆长首选） | `AstrBotDevs/AstrBot` | 多平台机器人 + 多模型 + 插件 + Agent 沙箱的统一 WebUI |
-| 多平台机器人 | LangBot | `langbot-app/LangBot` | 模型、知识库、工作流、插件与多平台 Bot 一体化平台 |
-| 多平台机器人 | Koishi | `koishijs/koishi` | 控制台 + 3000+ 插件的跨平台 TypeScript 机器人框架 |
-| 多平台机器人 | NoneBot2 | `nonebot/nonebot2` | Python 异步多平台机器人框架，一套插件适配多协议 |
-| 总控与编排 | AstrBot Launcher | `AstrBotDevs/astrbot-launcher` | AstrBot 多实例图形化总控：隔离环境、启停升级与备份 |
-| 总控与编排 | Edict · 三省六部 | `cft0808/edict` | 12 个角色 Agent 的多智能体总控看板，支持逐 Agent 切模型与审核 |
-| 模型路由网关 | New API | `QuantumNous/new-api` | 自托管 LLM 统一网关：渠道、令牌、路由、用量与成本 |
-| 模型路由网关 | GPT-Load | `tbphp/gpt-load` | 多通道多凭据 AI 网关：权重调度、重试冷却、日志与用量估算 |
+| Agent 总控台 | **Orca**（馆长首选） | `stablyai/orca` | Bot 舰队 + 多 Agent 编排，桌面 / 手机 / 远程运行时统一调度（约 21.7 万星） |
+| Agent 总控台 | **VibeX** | `vibex-ai/vibex` | 本地优先工作台：59+ ACP Agent + 本地模型网关与路由组 |
+| Agent 总控台 | **Paseo** | `getpaseo/paseo` | 多 Agent 并行开发环境，桌面 / 手机 / SSH 全端接管（约 2.9 万星） |
+| Agent 总控台 | **Paradev**（原 Superset） | `ParadevAI/Paradev` | 一任务一 worktree，本地 / 云端并行跑 Agent（约 1.8 万星） |
+| Agent 总控台 | **Claude Squad** | `smtg-ai/claude-squad` | 终端 TUI 管理多个编程 Agent，各自隔离 git workspace |
+| Agent 总控台 | **Emdash Classic** | `generalaction/emdash` | 开源桌面 ADE：并行 Agent、工单派活、SSH 远程 |
+| 多平台机器人 | **AstrBot** | `AstrBotDevs/AstrBot` | 多平台机器人 + 多模型 + 插件 + Agent 沙箱的统一 WebUI（约 4.9 万星） |
+| 多平台机器人 | **LangBot** | `langbot-app/LangBot` | 模型、知识库、工作流、插件与多平台 Bot 一体化平台 |
+| 多平台机器人 | **Koishi** | `koishijs/koishi` | 控制台 + 3000+ 插件的跨平台 TypeScript 机器人框架 |
+| 多平台机器人 | **NoneBot2** | `nonebot/nonebot2` | Python 异步多平台机器人框架，一套插件适配多协议 |
+| 总控与编排 | **AstrBot Launcher** | `AstrBotDevs/astrbot-launcher` | AstrBot 多实例图形化总控：隔离环境、启停升级与备份 |
+| 总控与编排 | **Edict · 三省六部** | `cft0808/edict` | 12 个角色 Agent 的多智能体总控看板，支持逐 Agent 切模型与审核 |
+| 模型路由网关 | **New API** | `QuantumNous/new-api` | 自托管 LLM 统一网关：渠道、令牌、路由、用量与成本 |
+| 模型路由网关 | **GPT-Load** | `tbphp/gpt-load` | 多通道多凭据 AI 网关：权重调度、重试冷却、日志与用量估算 |
 
-> GitHub Star 数为 2026-12-27 快照；开源项目迭代很快，功能与协议以各仓库最新说明为准。
+> GitHub Star 数为 2026-12-27 / 28 快照；开源项目迭代很快，功能与协议以各仓库最新说明为准。
 
 每件展品的展签底部与 `data/assets.json` 都标明图像类型、来源与版权说明。截图、标识与预览图版权归原站所有，这里仅用于索引、介绍与评论；如权利人希望移除某张图片，欢迎提 Issue。
 
@@ -63,13 +69,13 @@ rooms/
   cli.html                 06 CLI 与编程智能体
   rank.html                07 排行榜与基准
   more.html                08 隐藏宝藏
-  control.html             09 多机器人总控（8 个 GitHub 开源项目）
-exhibits/<slug>.html       310 个独立展签页
+  control.html             09 多机器人总控（14 个 GitHub 开源项目）
+exhibits/<slug>.html       316 个独立展签页
 collection.html            我的藏品（本地收藏）
 about.html                 关于这本图鉴
 404.html                   404
 data/
-  items.json               全站内容源（310 条结构化数据）
+  items.json               全站内容源（316 条结构化数据）
   assets.json              图片清单与来源标注
   atlas-data.js            由脚本生成，供搜索与收藏使用
   stars.json               GitHub Star 快照
@@ -109,7 +115,7 @@ python3 -m http.server 8080
    python3 scripts/build_site.py
    ```
 
-   会重新生成首页、9 个展馆页、310 个展签页、收藏页、关于页、404、`data/atlas-data.js`、`data/assets.json` 的图片与技能插画字段、`sitemap.xml`、`robots.txt` 与 `llms.txt`。
+   会重新生成首页、9 个展馆页、316 个展签页、收藏页、关于页、404、`data/atlas-data.js`、`data/assets.json` 的图片与技能插画字段、`sitemap.xml`、`robots.txt` 与 `llms.txt`。
 3. **改原创插画**：编辑 `scripts/draw_skills.py` 中对应函数，然后执行：
 
    ```sh

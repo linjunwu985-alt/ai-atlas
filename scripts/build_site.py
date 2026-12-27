@@ -29,7 +29,7 @@ LEADS = OrderedDict([
     ("cli", "claude-code"),
     ("rank", "arena"),
     ("more", "gemini-notebook"),
-    ("control", "astrbot"),
+    ("control", "orca"),
 ])
 
 ROOM_COVERS = {
@@ -44,7 +44,7 @@ ROOM_COVERS = {
 }
 
 SKILL_COVER = ["anthropic-skills", "skills-sh", "superpowers"]
-CONTROL_COVER = ["astrbot", "langbot", "new-api"]
+CONTROL_COVER = ["orca", "vibex", "paseo"]
 
 CN_NUM = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八", 9: "九", 10: "十", 11: "十一", 12: "十二"}
 EN_NUM = {8: "EIGHT", 9: "NINE", 10: "TEN", 11: "ELEVEN", 12: "TWELVE"}
@@ -481,7 +481,7 @@ def build_room(cat, cats, items, by_slug, prev_cat, next_cat):
         filters += f'<button class="chip" type="button" data-filter="{esc(s["name"])}" aria-pressed="false">{esc(s["name"])} <span class="chip__count">{cnt}</span></button>'
 
     cards = "".join(work_card(it, p, idx) for idx, it in enumerate(rest))
-    limit = 9 if is_skills else 12
+    limit = 9 if is_skills else (14 if cid == "control" else 12)
     if len(rest) <= limit:
         more_hidden = " hidden"
     else:
